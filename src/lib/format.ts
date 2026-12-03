@@ -1,15 +1,23 @@
-// Валюта по умолчанию. Позже станет настройкой пользователя.
-export const CURRENCY = "KZT";
+export type Currency = "KGS" | "USD";
 
-const money = new Intl.NumberFormat("ru-RU", {
-  style: "currency",
-  currency: CURRENCY,
-  currencyDisplay: "narrowSymbol",
-  maximumFractionDigits: 0,
-});
+const num = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
 
-export function formatMoney(value: number) {
-  return money.format(value);
+export function formatMoney(value: number, currency: Currency) {
+  const sign = value < 0 ? "−" : "";
+  const abs = num.format(Math.abs(Math.round(value)));
+  return currency === "USD" ? `${sign}$${abs}` : `${sign}${abs} сом`;
+}
+
+/** Короткая запись для осей графиков: 45k, 1.2M */
+export function formatCompact(value: number, currency: Currency) {
+  const abs = Math.abs(value);
+  const short =
+    abs >= 1_000_000
+      ? `${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`
+      : abs >= 1000
+        ? `${Math.round(value / 1000)}k`
+        : String(Math.round(value));
+  return currency === "USD" ? `$${short}` : short;
 }
 
 export function formatDate(iso: string, opts?: Intl.DateTimeFormatOptions) {
@@ -34,5 +42,11 @@ export function monthBounds(d = new Date()) {
 }
 
 export function monthName(d = new Date()) {
-  return d.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
+  const s = d.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
+  return s.charAt(0).toUpperCase() + s.slice(1).replace(" г.", "");
 }
+
+export const MONTHS_SHORT = [
+  "Янв", "Фев", "Мар", "Апр", "Май", "Июн",
+  "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек",
+];

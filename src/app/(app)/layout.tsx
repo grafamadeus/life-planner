@@ -1,20 +1,17 @@
 import { redirect } from "next/navigation";
-import { MobileNav, Sidebar } from "@/components/sidebar";
+import { BottomNav, TopNav } from "@/components/top-nav";
 import { getCurrentUser } from "@/lib/auth";
+import { isDemo } from "@/lib/env";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
   return (
-    <>
-      <div className="flex min-h-screen">
-        <Sidebar />
-        <main className="min-w-0 flex-1 px-4 pb-24 pt-6 sm:px-8 lg:pb-8">
-          {children}
-        </main>
-        <MobileNav />
-      </div>
-    </>
+    <div className="mx-auto min-h-screen max-w-[1440px] px-4 pb-28 pt-5 sm:px-8 md:pb-10">
+      <TopNav user={user} demo={isDemo} />
+      <main className="mt-8">{children}</main>
+      <BottomNav />
+    </div>
   );
 }

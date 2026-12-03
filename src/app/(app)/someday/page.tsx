@@ -1,17 +1,15 @@
 import { Card } from "@/components/card";
-import { Topbar } from "@/components/topbar";
-import { getCurrentUser } from "@/lib/auth";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata = { title: "Когда-нибудь · Life Planner" };
 
-export default async function Page() {
-  const user = await getCurrentUser();
+export default function Page() {
   return (
     <>
-      <Topbar user={user!} title="Когда-нибудь" />
-      <Card>
-        <p className="text-sm text-slate-600">Папки и карточки для всего, что хочется когда-нибудь сделать, посмотреть или купить</p>
-        <p className="mt-2 text-xs text-slate-400">Раздел появится на шаге  с файлами, скриншотами и ссылками.:4 плана.</p>
+      <PageHeader title="Когда-нибудь" />
+      <Card index={1}>
+        <p className="max-w-xl">Папки и карточки для всего, что хочется когда-нибудь сделать, посмотреть или купить</p>
+        <p className="mt-2 text-sm text-muted">Раздел появится на шаге  с файлами, скриншотами и ссылками. плана.</p>
       </Card>
     </>
   );

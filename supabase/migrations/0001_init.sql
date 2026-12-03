@@ -33,6 +33,7 @@ create table public.transactions (
   user_id        uuid not null default auth.uid() references auth.users on delete cascade,
   kind           text not null check (kind in ('expense', 'income')),
   amount         numeric(14, 2) not null check (amount > 0),
+  currency       text not null default 'KGS' check (currency in ('KGS', 'USD')),
   subcategory_id uuid references public.subcategories on delete set null,
   occurred_on    date not null default current_date,
   note           text,
@@ -46,6 +47,7 @@ create table public.debts (
   direction   text not null check (direction in ('i_owe', 'owed_to_me')),
   person      text not null,
   amount      numeric(14, 2) not null check (amount > 0),
+  currency    text not null default 'KGS' check (currency in ('KGS', 'USD')),
   due_date    date,              -- показывается в календаре задач
   note        text,
   settled     boolean not null default false,

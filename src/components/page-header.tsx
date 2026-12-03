@@ -1,0 +1,33 @@
+import { CalendarDays } from "lucide-react";
+import { getDisplayCurrency } from "@/lib/currency";
+import { monthName } from "@/lib/format";
+import { CurrencySwitch } from "./currency-switch";
+
+/** Крупный заголовок страницы и строка с переключателем валюты. */
+export async function PageHeader({
+  title,
+  withCurrency = false,
+  actions,
+}: {
+  title: string;
+  withCurrency?: boolean;
+  actions?: React.ReactNode;
+}) {
+  const currency = withCurrency ? await getDisplayCurrency() : null;
+
+  return (
+    <div className="mb-6">
+      <h1 className="rise text-4xl font-semibold tracking-tight sm:text-5xl">
+        {title}
+      </h1>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        {currency ? <CurrencySwitch value={currency} /> : <span />}
+        <span className="flex items-center gap-2 text-sm text-muted">
+          <CalendarDays size={15} />
+          {monthName()}, с начала месяца
+        </span>
+        <div className="flex items-center gap-2">{actions}</div>
+      </div>
+    </div>
+  );
+}
