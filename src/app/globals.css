@@ -1,26 +1,93 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-canvas: #ecece9;
+  --color-ink: #141414;
+  --color-paper: #fafaf8;
+  --color-stone: #dad9d5;
+  --color-muted: #77766f;
+  --color-line: #e3e2de;
+  --color-up: #1f9d6b;
+  --color-down: #d9443f;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/* Появление карточек снизу с небольшой задержкой по порядку */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.grow-y {
+  transform-origin: bottom;
+  animation: grow-y 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms + 150ms);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--len, 300);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.draw {
+  stroke-dasharray: var(--len, 300);
+  animation: draw 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.2s;
+}
+
+@keyframes draw-to {
+  from {
+    stroke-dashoffset: var(--len);
+  }
+  to {
+    stroke-dashoffset: var(--to);
+  }
+}
+.draw-to {
+  stroke-dasharray: var(--len);
+  stroke-dashoffset: var(--to);
+  animation: draw-to 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.25s;
+}
+
+/* Подчёркнутые ссылки как в карточках референса */
+.link-u {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .grow-y,
+  .draw,
+  .draw-to {
+    animation: none;
+  }
 }
