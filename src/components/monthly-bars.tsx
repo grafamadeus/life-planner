@@ -180,7 +180,7 @@ function Row({
 
 function niceMax(v: number) {
   const pow = Math.pow(10, Math.floor(Math.log10(v)));
-  const steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+  const steps = [1, 1.2, 1.6, 2, 2.4, 4, 6, 8, 10];
   const n = v / pow;
   return (steps.find((s) => s >= n * 1.1) ?? 10) * pow;
 }

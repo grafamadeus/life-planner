@@ -48,6 +48,7 @@ export function Segmented<T extends string>({
           ref={(el) => {
             refs.current[o.value] = el;
           }}
+          type="button"
           role="tab"
           aria-selected={o.value === value}
           onClick={() => onChange(o.value)}

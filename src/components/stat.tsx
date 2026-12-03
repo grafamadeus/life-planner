@@ -1,0 +1,60 @@
+import Link from "next/link";
+import { Card, type Tone } from "./card";
+
+export function Stat({
+  tone,
+  index,
+  label,
+  value,
+  delta,
+  visual,
+  href,
+  link,
+  plainDelta = false,
+}: {
+  tone: Tone;
+  index: number;
+  label: string;
+  value: React.ReactNode;
+  delta: React.ReactNode;
+  visual: React.ReactNode;
+  href?: string;
+  link?: React.ReactNode;
+  plainDelta?: boolean;
+}) {
+  const dark = tone === "ink";
+  return (
+    <Card tone={tone} index={index} className="flex flex-col">
+      <div className={`text-sm ${dark ? "text-paper/70" : "text-muted"}`}>{label}</div>
+      <div className="mt-2 flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <div className="truncate text-[28px] font-semibold leading-tight tracking-tight">
+            {value}
+          </div>
+          <div className="mt-1.5 flex items-center gap-2 text-xs">
+            {delta}
+            {!plainDelta && (
+              <span className={dark ? "text-paper/60" : "text-muted"}>
+                к прошлому месяцу
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="shrink-0">{visual}</div>
+      </div>
+      {link && (
+        <div
+          className={`mt-5 border-t border-dashed pt-3 text-sm ${dark ? "border-paper/20" : "border-ink/15"}`}
+        >
+          {href ? (
+            <Link href={href} className="link-u font-medium">
+              {link}
+            </Link>
+          ) : (
+            link
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { Card, CardTitle, Delta, pctChange, type Tone } from "@/components/card";
+import { Card, CardTitle, Delta, pctChange } from "@/components/card";
+import { Stat } from "@/components/stat";
 import { CategoryDonut } from "@/components/category-donut";
 import { CountUp } from "@/components/count-up";
 import { Gauge } from "@/components/gauge";
@@ -165,7 +166,7 @@ export default async function DashboardPage() {
                     </div>
                     <div className={`font-semibold tabular-nums ${mine ? "text-up" : "text-down"}`}>
                       {mine ? "+" : "−"}
-                      {formatMoney(d.amount, currency)}
+                      {formatMoney(d.display, currency)}
                     </div>
                   </li>
                 );
@@ -183,58 +184,6 @@ export default async function DashboardPage() {
   );
 }
 
-function sum(list: { amount: number }[]) {
-  return list.reduce((s, d) => s + d.amount, 0);
-}
-
-function Stat({
-  tone,
-  index,
-  label,
-  value,
-  delta,
-  visual,
-  href,
-  link,
-  plainDelta = false,
-}: {
-  tone: Tone;
-  index: number;
-  label: string;
-  value: React.ReactNode;
-  delta: React.ReactNode;
-  visual: React.ReactNode;
-  href: string;
-  link: string;
-  plainDelta?: boolean;
-}) {
-  const dark = tone === "ink";
-  return (
-    <Card tone={tone} index={index} className="flex flex-col">
-      <div className={`text-sm ${dark ? "text-paper/70" : "text-muted"}`}>{label}</div>
-      <div className="mt-2 flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className="truncate text-[28px] font-semibold leading-tight tracking-tight">
-            {value}
-          </div>
-          <div className="mt-1.5 flex items-center gap-2 text-xs">
-            {delta}
-            {!plainDelta && (
-              <span className={dark ? "text-paper/60" : "text-muted"}>
-                к прошлому месяцу
-              </span>
-            )}
-          </div>
-        </div>
-        <div className="shrink-0">{visual}</div>
-      </div>
-      <div
-        className={`mt-5 border-t border-dashed pt-3 ${dark ? "border-paper/20" : "border-ink/15"}`}
-      >
-        <Link href={href} className="link-u text-sm font-medium">
-          {link}
-        </Link>
-      </div>
-    </Card>
-  );
+function sum(list: { display: number }[]) {
+  return list.reduce((s, d) => s + d.display, 0);
 }

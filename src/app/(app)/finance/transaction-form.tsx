@@ -1,0 +1,164 @@
+"use client";
+
+import { Search } from "lucide-react";
+import { useActionState, useEffect, useMemo, useState } from "react";
+import { useCloseModal } from "@/components/modal";
+import { Segmented } from "@/components/segmented";
+import type { Category, Kind } from "@/lib/data/types";
+import { toISODate, type Currency } from "@/lib/format";
+import { addTransaction, type FormState } from "./actions";
+
+/**
+ * Новая операция. Выбирается только подкатегория,
+ * категория подставляется сама.
+ */
+export function TransactionForm({
+  categories,
+  defaultCurrency,
+}: {
+  categories: Category[];
+  defaultCurrency: Currency;
+}) {
+  const close = useCloseModal();
+  const [state, action, pending] = useActionState<FormState, FormData>(
+    addTransaction,
+    { ok: false },
+  );
+  const [kind, setKind] = useState<Kind>("expense");
+  const [currency, setCurrency] = useState<Currency>(defaultCurrency);
+  const [subId, setSubId] = useState("");
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    if (state.ok) close();
+  }, [state, close]);
+
+  const groups = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return categories
+      .filter((c) => c.kind === kind)
+      .map((c) => ({
+        ...c,
+        subcategories: c.subcategories.filter(
+          (s) =>
+            !q ||
+            s.name.toLowerCase().includes(q) ||
+            c.name.toLowerCase().includes(q),
+        ),
+      }))
+      .filter((c) => c.subcategories.length);
+  }, [categories, kind, query]);
+
+  const picked = categories
+    .flatMap((c) => c.subcategories.map((s) => ({ ...s, category: c.name })))
+    .find((s) => s.id === subId);
+
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="currency" value={currency} />
+      <input type="hidden" name="subcategoryId" value={subId} />
+
+      <Segmented
+        className="w-full [&>button]:flex-1"
+        value={kind}
+        onChange={(k) => {
+          setKind(k);
+          setSubId("");
+        }}
+        options={[
+          { value: "expense", label: "Расход" },
+          { value: "income", label: "Доход" },
+        ]}
+      />
+
+      <div className="flex gap-2">
+        <input
+          name="amount"
+          inputMode="decimal"
+          autoFocus
+          placeholder="Сумма"
+          className="field text-2xl font-semibold"
+          autoComplete="off"
+        />
+        <Segmented
+          size="sm"
+          className="shrink-0 self-center"
+          value={currency}
+          onChange={setCurrency}
+          options={[
+            { value: "KGS", label: "сом" },
+            { value: "USD", label: "$" },
+          ]}
+        />
+      </div>
+
+      <div>
+        <div className="mb-2 flex items-center justify-between text-sm">
+          <span className="font-medium">Подкатегория</span>
+          {picked && (
+            <span className="text-muted">
+              категория: <b className="font-semibold text-ink">{picked.category}</b>
+            </span>
+          )}
+        </div>
+        <label className="relative block">
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Найти: квартплата, такси…"
+            className="field pl-9"
+          />
+        </label>
+        <div className="mt-3 max-h-56 space-y-3 overflow-y-auto pr-1">
+          {groups.length === 0 && (
+            <p className="py-4 text-center text-sm text-muted">
+              Ничего не нашлось. Добавьте подкатегорию в «Категориях».
+            </p>
+          )}
+          {groups.map((c) => (
+            <div key={c.id}>
+              <div className="mb-1.5 text-xs text-muted">{c.name}</div>
+              <div className="flex flex-wrap gap-1.5">
+                {c.subcategories.map((s) => (
+                  <button
+                    type="button"
+                    key={s.id}
+                    onClick={() => setSubId(s.id)}
+                    className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
+                      s.id === subId
+                        ? "bg-ink text-paper"
+                        : "bg-canvas hover:bg-stone"
+                    }`}
+                  >
+                    {s.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <input
+          type="date"
+          name="occurredOn"
+          defaultValue={toISODate(new Date())}
+          className="field"
+        />
+        <input name="note" placeholder="Заметка" className="field" />
+      </div>
+
+      {state.error && <p className="text-sm text-down">{state.error}</p>}
+
+      <button
+        disabled={pending}
+        className="w-full rounded-full bg-ink py-3.5 text-sm font-semibold text-paper transition hover:bg-ink/85 disabled:opacity-60"
+      >
+        {pending ? "Сохраняю…" : kind === "expense" ? "Добавить расход" : "Добавить доход"}
+      </button>
+    </form>
+  );
+}
