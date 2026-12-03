@@ -8,10 +8,13 @@ export async function PageHeader({
   title,
   withCurrency = false,
   actions,
+  center,
 }: {
   title: string;
   withCurrency?: boolean;
   actions?: React.ReactNode;
+  /** Что показать по центру вместо подписи текущего месяца */
+  center?: React.ReactNode;
 }) {
   const currency = withCurrency ? await getDisplayCurrency() : null;
 
@@ -22,10 +25,12 @@ export async function PageHeader({
       </h1>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         {currency ? <CurrencySwitch value={currency} /> : <span />}
-        <span className="flex items-center gap-2 text-sm text-muted">
-          <CalendarDays size={15} />
-          {monthName()}, с начала месяца
-        </span>
+        {center ?? (
+          <span className="flex items-center gap-2 text-sm text-muted">
+            <CalendarDays size={15} />
+            {monthName()}, с начала месяца
+          </span>
+        )}
         <div className="flex items-center gap-2">{actions}</div>
       </div>
     </div>

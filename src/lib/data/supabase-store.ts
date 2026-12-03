@@ -1,0 +1,173 @@
+import { createClient } from "@/lib/supabase/server";
+import type { Category, Debt, FinanceStore, Transaction } from "./types";
+
+function check<T extends { error: { message: string } | null }>(res: T): T {
+  if (res.error) throw new Error(res.error.message);
+  return res;
+}
+
+type TxRow = {
+  id: string;
+  kind: Transaction["kind"];
+  amount: number;
+  currency: Transaction["currency"];
+  occurred_on: string;
+  note: string | null;
+  subcategory_id: string | null;
+  subcategory: {
+    name: string;
+    category: { name: string; color: string } | null;
+  } | null;
+};
+
+type DebtRow = {
+  id: string;
+  direction: Debt["direction"];
+  person: string;
+  amount: number;
+  currency: Debt["currency"];
+  due_date: string | null;
+  note: string | null;
+  settled: boolean;
+};
+
+export function supabaseStore(): FinanceStore {
+  const db = createClient();
+
+  return {
+    async listCategories() {
+      const { data } = check(
+        await (await db)
+          .from("categories")
+          .select("id, name, color, kind, subcategories(id, name, category_id)")
+          .order("created_at")
+          .order("name", { referencedTable: "subcategories" }),
+      );
+      return (data ?? []).map(
+        (c): Category => ({
+          id: c.id,
+          name: c.name,
+          color: c.color,
+          kind: c.kind,
+          subcategories: (c.subcategories ?? []).map(
+            (s: { id: string; name: string; category_id: string }) => ({
+              id: s.id,
+              name: s.name,
+              categoryId: s.category_id,
+            }),
+          ),
+        }),
+      );
+    },
+
+    async listTransactions(from, to) {
+      const { data } = check(
+        await (await db)
+          .from("transactions")
+          .select(
+            "id, kind, amount, currency, occurred_on, note, subcategory_id, subcategory:subcategories(name, category:categories(name, color))",
+          )
+          .gte("occurred_on", from)
+          .lt("occurred_on", to)
+          .order("occurred_on", { ascending: false })
+          .order("created_at", { ascending: false }),
+      );
+      return ((data ?? []) as unknown as TxRow[]).map((r) => ({
+        id: r.id,
+        kind: r.kind,
+        amount: Number(r.amount),
+        currency: r.currency,
+        occurredOn: r.occurred_on,
+        note: r.note,
+        subcategoryId: r.subcategory_id,
+        subcategoryName: r.subcategory?.name ?? null,
+        categoryName: r.subcategory?.category?.name ?? null,
+        categoryColor: r.subcategory?.category?.color ?? null,
+      }));
+    },
+
+    async listDebts(includeSettled = false) {
+      let q = (await db)
+        .from("debts")
+        .select("id, direction, person, amount, currency, due_date, note, settled")
+        .order("settled")
+        .order("due_date", { ascending: true, nullsFirst: false });
+      if (!includeSettled) q = q.eq("settled", false);
+      const { data } = check(await q);
+      return ((data ?? []) as DebtRow[]).map((d) => ({
+        id: d.id,
+        direction: d.direction,
+        person: d.person,
+        amount: Number(d.amount),
+        currency: d.currency,
+        dueDate: d.due_date,
+        note: d.note,
+        settled: d.settled,
+      }));
+    },
+
+    async addTransaction(t) {
+      check(
+        await (await db).from("transactions").insert({
+          kind: t.kind,
+          amount: t.amount,
+          currency: t.currency,
+          subcategory_id: t.subcategoryId,
+          occurred_on: t.occurredOn,
+          note: t.note,
+        }),
+      );
+    },
+
+    async deleteTransaction(id) {
+      check(await (await db).from("transactions").delete().eq("id", id));
+    },
+
+    async addCategory(c) {
+      const { data } = check(
+        await (await db).from("categories").insert(c).select("id").single(),
+      );
+      return data!.id;
+    },
+
+    async deleteCategory(id) {
+      check(await (await db).from("categories").delete().eq("id", id));
+    },
+
+    async addSubcategory(categoryId, name) {
+      const { data } = check(
+        await (await db)
+          .from("subcategories")
+          .insert({ category_id: categoryId, name })
+          .select("id")
+          .single(),
+      );
+      return data!.id;
+    },
+
+    async deleteSubcategory(id) {
+      check(await (await db).from("subcategories").delete().eq("id", id));
+    },
+
+    async addDebt(d) {
+      check(
+        await (await db).from("debts").insert({
+          direction: d.direction,
+          person: d.person,
+          amount: d.amount,
+          currency: d.currency,
+          due_date: d.dueDate,
+          note: d.note,
+        }),
+      );
+    },
+
+    async setDebtSettled(id, settled) {
+      check(await (await db).from("debts").update({ settled }).eq("id", id));
+    },
+
+    async deleteDebt(id) {
+      check(await (await db).from("debts").delete().eq("id", id));
+    },
+  };
+}

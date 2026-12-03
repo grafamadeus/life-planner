@@ -20,7 +20,7 @@ export function Card({
 }) {
   return (
     <section
-      className={`rise rounded-[28px] p-5 sm:p-6 ${TONES[tone]} ${className}`}
+      className={`rise min-w-0 rounded-[28px] p-5 sm:p-6 ${TONES[tone]} ${className}`}
       style={{ "--i": index } as React.CSSProperties}
     >
       {children}
