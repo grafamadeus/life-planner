@@ -65,3 +65,40 @@ export interface FinanceStore {
   setDebtSettled(id: string, settled: boolean): Promise<void>;
   deleteDebt(id: string): Promise<void>;
 }
+
+// ───────────── Задачи ─────────────
+
+export type TaskCategory = { id: string; name: string; color: string };
+
+export type Task = {
+  id: string;
+  title: string;
+  description: string | null;
+  dueDate: string | null;
+  categoryId: string | null;
+  categoryName: string | null;
+  urgent: boolean;
+  important: boolean;
+  done: boolean;
+};
+
+export type TaskInput = {
+  title: string;
+  description: string | null;
+  dueDate: string | null;
+  categoryId: string | null;
+  urgent: boolean;
+  important: boolean;
+};
+
+export interface TaskStore {
+  listCategories(): Promise<TaskCategory[]>;
+  /** Задачи со сроком в диапазоне [from, to) */
+  listByDate(from: string, to: string): Promise<Task[]>;
+  /** Все невыполненные задачи, с датой и без */
+  listOpen(): Promise<Task[]>;
+  add(t: TaskInput): Promise<void>;
+  update(id: string, patch: Partial<TaskInput & { done: boolean }>): Promise<void>;
+  remove(id: string): Promise<void>;
+  addCategory(name: string): Promise<void>;
+}

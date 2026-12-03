@@ -1,16 +1,81 @@
-import { Card } from "@/components/card";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { convert, getDisplayCurrency, getKgsPerUsd } from "@/lib/currency";
+import { financeStore, taskStore } from "@/lib/data/store";
+import { monthName, toISODate } from "@/lib/format";
+import { TasksBoard } from "./board";
 
 export const metadata = { title: "Задачи · Life Planner" };
 
-export default function Page() {
+function monthParam(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
+  const { month } = await searchParams;
+  const now = new Date();
+  const today = toISODate(now);
+  const match = typeof month === "string" ? month.match(/^(\d{4})-(\d{2})$/) : null;
+  const monthDate = match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, 1)
+    : new Date(now.getFullYear(), now.getMonth(), 1);
+  const start = toISODate(monthDate);
+  const end = toISODate(new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1));
+  const isCurrent = today >= start && today < end;
+
+  const tasks = taskStore();
+  const [monthTasks, openTasks, categories, debts, currency, rate] = await Promise.all([
+    tasks.listByDate(start, end),
+    tasks.listOpen(),
+    tasks.listCategories(),
+    financeStore().listDebts(),
+    getDisplayCurrency(),
+    getKgsPerUsd(),
+  ]);
+
+  const monthDebts = debts
+    .filter((d) => d.dueDate && d.dueDate >= start && d.dueDate < end)
+    .map((d) => ({ ...d, display: convert(d.amount, d.currency, currency, rate) }));
+
+  const prev = new Date(monthDate.getFullYear(), monthDate.getMonth() - 1, 1);
+  const next = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1);
+  const nav = "flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-canvas";
+
   return (
     <>
-      <PageHeader title="Задачи" />
-      <Card index={1}>
-        <p className="max-w-xl">Календарь с задачами на каждый день и матрица из четырёх квадрантов «срочно / важно».</p>
-        <p className="mt-2 text-sm text-muted">Раздел появится на шаге 3 плана.</p>
-      </Card>
+      <PageHeader
+        title="Задачи"
+        center={
+          <div className="flex items-center gap-1 rounded-full bg-paper p-1 text-sm">
+            <Link href={`/tasks?month=${monthParam(prev)}`} className={nav} aria-label="Предыдущий месяц">
+              <ChevronLeft size={16} />
+            </Link>
+            <span className="min-w-36 text-center font-medium">{monthName(monthDate)}</span>
+            <Link href={`/tasks?month=${monthParam(next)}`} className={nav} aria-label="Следующий месяц">
+              <ChevronRight size={16} />
+            </Link>
+          </div>
+        }
+        actions={
+          !isCurrent && (
+            <Link href="/tasks" className="rounded-full bg-paper px-4 py-2.5 text-sm font-medium transition hover:bg-stone/60">
+              Сегодня
+            </Link>
+          )
+        }
+      />
+      <TasksBoard
+        key={start}
+        month={start}
+        today={today}
+        initialDate={isCurrent ? today : start}
+        monthTasks={monthTasks}
+        openTasks={openTasks}
+        debts={monthDebts}
+        categories={categories}
+        currency={currency}
+      />
     </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 const CloseCtx = createContext<() => void>(() => {});
@@ -20,18 +20,35 @@ export function Modal({
   title,
   children,
   wide = false,
+  open: controlledOpen,
+  onClose,
 }: {
-  trigger: (open: () => void) => React.ReactNode;
+  trigger?: (open: () => void) => React.ReactNode;
   title: string;
   children: React.ReactNode;
   wide?: boolean;
+  /** Управляемый режим: окно открыто, пока open = true */
+  open?: boolean;
+  onClose?: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [innerOpen, setInnerOpen] = useState(false);
+  const controlled = controlledOpen !== undefined;
+  const open = controlled ? controlledOpen : innerOpen;
+  const setOpen = (v: boolean) => {
+    if (controlled) {
+      if (!v) onClose?.();
+    } else setInnerOpen(v);
+  };
   const close = () => setOpen(false);
+
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  });
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
@@ -42,7 +59,7 @@ export function Modal({
 
   return (
     <>
-      {trigger(() => setOpen(true))}
+      {trigger?.(() => setOpen(true))}
       {open &&
         createPortal(
           <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
