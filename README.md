@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Life Planner
 
-## Getting Started
+Сайт для личных финансов, задач и списка «Когда-нибудь». Next.js + Supabase, вход через Google.
 
-First, run the development server:
+## Разделы
+
+- **Главная**: доходы, расходы и остаток за месяц, траты по категориям, задачи на сегодня, ближайшие возвраты долгов.
+- **Финансы** (шаг 2): операции по подкатегориям, графики, долги.
+- **Задачи** (шаг 3): календарь и матрица «срочно / важно».
+- **Когда-нибудь** (шаг 4): папки и карточки с файлами и ссылками.
+
+## Посмотреть дизайн без настройки
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+NEXT_PUBLIC_DEMO=1 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Откройте http://localhost:3000. Данные примерные, вход не нужен.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Настоящий запуск
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Создайте проект на [supabase.com](https://supabase.com) (бесплатный тариф).
+2. В Supabase откройте **SQL Editor** и выполните `supabase/migrations/0001_init.sql`.
+3. Вход через Google:
+   - В [Google Cloud Console](https://console.cloud.google.com/apis/credentials) создайте **OAuth client ID** (тип Web application).
+   - В **Authorized redirect URIs** добавьте `https://<ваш-проект>.supabase.co/auth/v1/callback`.
+   - В Supabase: **Authentication → Sign In / Providers → Google**, включите и вставьте Client ID и Client Secret.
+   - В Supabase: **Authentication → URL Configuration** добавьте адрес сайта (`http://localhost:3000` и боевой домен) в Redirect URLs.
+4. Скопируйте `.env.example` в `.env.local` и заполните `NEXT_PUBLIC_SUPABASE_URL` и `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Supabase → Project Settings → API).
+5. `npm run dev`.
 
-## Learn More
+## Публикация
 
-To learn more about Next.js, take a look at the following resources:
+Проще всего через [Vercel](https://vercel.com): импортируйте репозиторий и добавьте те же переменные окружения.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Структура
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/app/(app)/` — страницы после входа (главная и разделы)
+- `src/app/login`, `src/app/auth/` — вход через Google и выход
+- `src/proxy.ts` — обновление сессии и перенаправление на вход
+- `src/lib/data/` — запросы к базе
+- `supabase/migrations/` — схема базы с защитой RLS (каждый видит только свои данные)
