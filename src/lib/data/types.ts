@@ -102,3 +102,60 @@ export interface TaskStore {
   remove(id: string): Promise<void>;
   addCategory(name: string): Promise<void>;
 }
+
+// ───────────── Когда-нибудь ─────────────
+
+export type SomedayFolder = {
+  id: string;
+  name: string;
+  icon: string | null;
+  open: number;
+  done: number;
+};
+
+export type LinkPreview = {
+  url: string;
+  title: string | null;
+  description: string | null;
+  image: string | null;
+  site: string | null;
+};
+
+export type Attachment = {
+  id: string;
+  fileName: string;
+  mimeType: string | null;
+  size: number | null;
+  /** Ссылка для показа и скачивания (временная) */
+  url: string;
+};
+
+export type SomedayItem = {
+  id: string;
+  folderId: string | null;
+  title: string;
+  description: string | null;
+  links: LinkPreview[];
+  done: boolean;
+  createdAt: string;
+  attachments: Attachment[];
+};
+
+export type SomedayItemPatch = Partial<
+  Pick<SomedayItem, "folderId" | "title" | "description" | "links" | "done">
+>;
+
+export interface SomedayStore {
+  listFolders(): Promise<SomedayFolder[]>;
+  listItems(): Promise<SomedayItem[]>;
+  addFolder(name: string, icon: string | null): Promise<void>;
+  deleteFolder(id: string): Promise<void>;
+  addItem(i: { folderId: string | null; title: string; description: string | null; links: LinkPreview[] }): Promise<string>;
+  updateItem(id: string, patch: SomedayItemPatch): Promise<void>;
+  deleteItem(id: string): Promise<void>;
+  /** Файл уже загружен в Storage браузером, записываем строку о нём */
+  addAttachment(itemId: string, a: { storagePath: string; fileName: string; mimeType: string | null; size: number | null }): Promise<void>;
+  /** Только демо: файл приходит целиком через сервер */
+  addAttachmentData?(itemId: string, file: File): Promise<void>;
+  deleteAttachment(id: string): Promise<void>;
+}

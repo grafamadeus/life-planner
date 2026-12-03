@@ -1,8 +1,6 @@
-import { isDemo } from "@/lib/env";
 import { toISODate } from "@/lib/format";
-import { createClient } from "@/lib/supabase/server";
 import { getFinanceOverview, type FinanceOverview } from "./finance";
-import { taskStore } from "./store";
+import { somedayStore, taskStore } from "./store";
 
 export type { CategorySlice, MonthPoint } from "./finance";
 
@@ -36,19 +34,12 @@ export async function getDashboardData(): Promise<DashboardData> {
     done,
   }));
 
-  if (isDemo) {
-    // «Когда-нибудь» появится в шаге 4, пока примерные цифры.
-    return { ...finance, tasksToday, somedayCount: 37, somedayDone: 12 };
-  }
-
-  const supabase = await createClient();
-  const { data } = await supabase.from("someday_items").select("done");
-  const items = data ?? [];
+  const folders = await somedayStore().listFolders();
 
   return {
     ...finance,
     tasksToday,
-    somedayCount: items.filter((i) => !i.done).length,
-    somedayDone: items.filter((i) => i.done).length,
+    somedayCount: folders.reduce((s, f) => s + f.open, 0),
+    somedayDone: folders.reduce((s, f) => s + f.done, 0),
   };
 }
