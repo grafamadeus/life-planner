@@ -2,6 +2,7 @@ import { isDemo } from "@/lib/env";
 import { toISODate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { getFinanceOverview, type FinanceOverview } from "./finance";
+import { taskStore } from "./store";
 
 export type { CategorySlice, MonthPoint } from "./finance";
 
@@ -20,39 +21,33 @@ export type DashboardData = FinanceOverview & {
 };
 
 export async function getDashboardData(): Promise<DashboardData> {
-  const finance = await getFinanceOverview(new Date());
+  const today = toISODate(new Date());
+  const tomorrow = toISODate(new Date(Date.now() + 86_400_000));
+  const [finance, tasks] = await Promise.all([
+    getFinanceOverview(new Date()),
+    taskStore().listByDate(today, tomorrow),
+  ]);
   finance.debts = finance.debts.slice(0, 5);
+  const tasksToday = tasks.map(({ id, title, urgent, important, done }) => ({
+    id,
+    title,
+    urgent,
+    important,
+    done,
+  }));
 
   if (isDemo) {
-    // Задачи и «Когда-нибудь» появятся в шагах 3 и 4, пока примерные данные.
-    return {
-      ...finance,
-      tasksToday: [
-        { id: "1", title: "Оплатить квартплату", urgent: true, important: true, done: true },
-        { id: "2", title: "Подготовить отчёт", urgent: true, important: true, done: true },
-        { id: "3", title: "Позвонить в автосервис", urgent: true, important: false, done: false },
-        { id: "4", title: "Прочитать 30 страниц книги", urgent: false, important: true, done: false },
-      ],
-      somedayCount: 37,
-      somedayDone: 12,
-    };
+    // «Когда-нибудь» появится в шаге 4, пока примерные цифры.
+    return { ...finance, tasksToday, somedayCount: 37, somedayDone: 12 };
   }
 
   const supabase = await createClient();
-  const [tasks, someday] = await Promise.all([
-    supabase
-      .from("tasks")
-      .select("id, title, urgent, important, done")
-      .eq("due_date", toISODate(new Date()))
-      .order("done")
-      .order("created_at"),
-    supabase.from("someday_items").select("done"),
-  ]);
-  const items = someday.data ?? [];
+  const { data } = await supabase.from("someday_items").select("done");
+  const items = data ?? [];
 
   return {
     ...finance,
-    tasksToday: tasks.data ?? [],
+    tasksToday,
     somedayCount: items.filter((i) => !i.done).length,
     somedayDone: items.filter((i) => i.done).length,
   };
