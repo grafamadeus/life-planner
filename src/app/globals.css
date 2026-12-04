@@ -131,3 +131,40 @@ body {
     animation: none;
   }
 }
+
+/* Лоадер страницы: семь квадратиков бегут по сетке 3×3. */
+.loader {
+  position: relative;
+  width: 51px;
+  height: 51px;
+  transform: rotate(45deg);
+}
+.loader-square {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 15px;
+  height: 15px;
+  margin: 1px;
+  border-radius: 3px;
+  background: var(--color-ink);
+  animation: loader-square 7s ease-in-out infinite both;
+}
+.loader-square:nth-child(1) { animation-delay: 0s; }
+.loader-square:nth-child(2) { animation-delay: -1s; opacity: 0.85; }
+.loader-square:nth-child(3) { animation-delay: -2s; opacity: 0.72; }
+.loader-square:nth-child(4) { animation-delay: -3s; opacity: 0.6; }
+.loader-square:nth-child(5) { animation-delay: -4s; opacity: 0.48; }
+.loader-square:nth-child(6) { animation-delay: -5s; opacity: 0.36; }
+.loader-square:nth-child(7) { animation-delay: -6s; opacity: 0.24; }
+@keyframes loader-square {
+  0%, 10.5% { left: 0; top: 0; }
+  12.5%, 23% { left: 17px; top: 0; }
+  25%, 35.5% { left: 34px; top: 0; }
+  37.5%, 48% { left: 34px; top: 17px; }
+  50%, 60.5% { left: 17px; top: 17px; }
+  62.5%, 73% { left: 17px; top: 34px; }
+  75%, 85.5% { left: 0; top: 34px; }
+  87.5%, 98% { left: 0; top: 17px; }
+  100% { left: 0; top: 0; }
+}
