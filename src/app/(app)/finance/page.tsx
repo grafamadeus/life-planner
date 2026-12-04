@@ -89,7 +89,7 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
                 </>
               }
             >
-              <TransactionForm categories={data.categories} defaultCurrency={currency} />
+              <TransactionForm categories={data.categories} defaultCurrency="KGS" />
             </ModalButton>
           </>
         }
@@ -164,7 +164,7 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
                   </>
                 }
               >
-                <DebtForm defaultCurrency={currency} />
+                <DebtForm defaultCurrency="KGS" />
               </ModalButton>
             }
           >
