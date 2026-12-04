@@ -1,16 +1,29 @@
-import { Card } from "@/components/card";
 import { PageHeader } from "@/components/page-header";
+import { getCurrentUser } from "@/lib/auth";
+import { somedayStore } from "@/lib/data/store";
+import { SomedayBoard } from "./board";
 
 export const metadata = { title: "Когда-нибудь · Life Planner" };
 
-export default function Page() {
+export default async function SomedayPage() {
+  const store = somedayStore();
+  const [user, folders, items] = await Promise.all([
+    getCurrentUser(),
+    store.listFolders(),
+    store.listItems(),
+  ]);
+
   return (
     <>
-      <PageHeader title="Когда-нибудь" />
-      <Card index={1}>
-        <p className="max-w-xl">Папки и карточки для всего, что хочется когда-нибудь сделать, посмотреть или купить</p>
-        <p className="mt-2 text-sm text-muted">Раздел появится на шаге  с файлами, скриншотами и ссылками. плана.</p>
-      </Card>
+      <PageHeader
+        title="Когда-нибудь"
+        center={
+          <span className="text-sm text-muted">
+            Всё, что хочется однажды посмотреть, купить или сделать
+          </span>
+        }
+      />
+      <SomedayBoard folders={folders} items={items} userId={user!.id} />
     </>
   );
 }
