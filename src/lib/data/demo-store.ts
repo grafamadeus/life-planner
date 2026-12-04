@@ -153,6 +153,10 @@ export function demoStore(): FinanceStore {
     async addTransaction(t) {
       s.tx.push({ ...t, id: id(s) });
     },
+    async updateTransaction(tid, t) {
+      const i = s.tx.findIndex((x) => x.id === tid);
+      if (i >= 0) s.tx[i] = { ...t, id: tid };
+    },
     async deleteTransaction(tid) {
       s.tx = s.tx.filter((t) => t.id !== tid);
     },
@@ -186,6 +190,10 @@ export function demoStore(): FinanceStore {
     },
     async addDebt(d) {
       s.debts.push({ ...d, id: id(s), settled: false });
+    },
+    async updateDebt(did, d) {
+      const x = s.debts.find((y) => y.id === did);
+      if (x) Object.assign(x, d);
     },
     async setDebtSettled(did, settled) {
       const d = s.debts.find((x) => x.id === did);

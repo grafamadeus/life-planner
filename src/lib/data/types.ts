@@ -54,6 +54,7 @@ export interface FinanceStore {
   listDebts(includeSettled?: boolean): Promise<Debt[]>;
 
   addTransaction(t: NewTransaction): Promise<void>;
+  updateTransaction(id: string, t: NewTransaction): Promise<void>;
   deleteTransaction(id: string): Promise<void>;
 
   addCategory(c: { name: string; color: string; kind: Kind }): Promise<string>;
@@ -62,6 +63,7 @@ export interface FinanceStore {
   deleteSubcategory(id: string): Promise<void>;
 
   addDebt(d: NewDebt): Promise<void>;
+  updateDebt(id: string, d: NewDebt): Promise<void>;
   setDebtSettled(id: string, settled: boolean): Promise<void>;
   deleteDebt(id: string): Promise<void>;
 }

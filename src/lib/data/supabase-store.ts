@@ -119,6 +119,22 @@ export function supabaseStore(): FinanceStore {
       );
     },
 
+    async updateTransaction(id, t) {
+      check(
+        await (await db)
+          .from("transactions")
+          .update({
+            kind: t.kind,
+            amount: t.amount,
+            currency: t.currency,
+            subcategory_id: t.subcategoryId,
+            occurred_on: t.occurredOn,
+            note: t.note,
+          })
+          .eq("id", id),
+      );
+    },
+
     async deleteTransaction(id) {
       check(await (await db).from("transactions").delete().eq("id", id));
     },
@@ -159,6 +175,22 @@ export function supabaseStore(): FinanceStore {
           due_date: d.dueDate,
           note: d.note,
         }),
+      );
+    },
+
+    async updateDebt(id, d) {
+      check(
+        await (await db)
+          .from("debts")
+          .update({
+            direction: d.direction,
+            person: d.person,
+            amount: d.amount,
+            currency: d.currency,
+            due_date: d.dueDate,
+            note: d.note,
+          })
+          .eq("id", id),
       );
     },
 

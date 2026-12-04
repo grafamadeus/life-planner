@@ -4,29 +4,31 @@ import { Search } from "lucide-react";
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { useCloseModal } from "@/components/modal";
 import { Segmented } from "@/components/segmented";
-import type { Category, Kind } from "@/lib/data/types";
+import type { Category, Kind, Transaction } from "@/lib/data/types";
 import { toISODate, type Currency } from "@/lib/format";
 import { addTransaction, type FormState } from "./actions";
 
 /**
- * Новая операция. Выбирается только подкатегория,
- * категория подставляется сама.
+ * Новая операция или правка существующей (initial). Выбирается только
+ * подкатегория, категория подставляется сама.
  */
 export function TransactionForm({
   categories,
   defaultCurrency,
+  initial,
 }: {
   categories: Category[];
   defaultCurrency: Currency;
+  initial?: Transaction;
 }) {
   const close = useCloseModal();
   const [state, action, pending] = useActionState<FormState, FormData>(
     addTransaction,
     { ok: false },
   );
-  const [kind, setKind] = useState<Kind>("expense");
-  const [currency, setCurrency] = useState<Currency>(defaultCurrency);
-  const [subId, setSubId] = useState("");
+  const [kind, setKind] = useState<Kind>(initial?.kind ?? "expense");
+  const [currency, setCurrency] = useState<Currency>(initial?.currency ?? defaultCurrency);
+  const [subId, setSubId] = useState(initial?.subcategoryId ?? "");
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -55,6 +57,7 @@ export function TransactionForm({
 
   return (
     <form action={action} className="space-y-4">
+      {initial && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="currency" value={currency} />
       <input type="hidden" name="subcategoryId" value={subId} />
@@ -75,8 +78,9 @@ export function TransactionForm({
       <div className="flex gap-2">
         <input
           name="amount"
+          defaultValue={initial?.amount}
           inputMode="decimal"
-          autoFocus
+          autoFocus={!initial}
           placeholder="Сумма"
           className="field text-2xl font-semibold"
           autoComplete="off"
@@ -145,10 +149,10 @@ export function TransactionForm({
         <input
           type="date"
           name="occurredOn"
-          defaultValue={toISODate(new Date())}
+          defaultValue={initial?.occurredOn ?? toISODate(new Date())}
           className="field"
         />
-        <input name="note" placeholder="Заметка" className="field" />
+        <input name="note" defaultValue={initial?.note ?? ""} placeholder="Заметка" className="field" />
       </div>
 
       {state.error && <p className="text-sm text-down">{state.error}</p>}
@@ -157,7 +161,13 @@ export function TransactionForm({
         disabled={pending}
         className="w-full rounded-full bg-ink py-3.5 text-sm font-semibold text-paper transition hover:bg-ink/85 disabled:opacity-60"
       >
-        {pending ? "Сохраняю…" : kind === "expense" ? "Добавить расход" : "Добавить доход"}
+        {pending
+          ? "Сохраняю…"
+          : initial
+            ? "Сохранить"
+            : kind === "expense"
+              ? "Добавить расход"
+              : "Добавить доход"}
       </button>
     </form>
   );
