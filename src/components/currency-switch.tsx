@@ -16,7 +16,8 @@ export function CurrencySwitch({ value }: { value: Currency }) {
   const [current, setCurrent] = useOptimistic(value);
 
   function change(next: Currency) {
-    document.cookie = `currency=${next}; path=/; max-age=31536000; samesite=lax`;
+    // Доллар действует, пока открыт браузер; при новом заходе сайт снова в сомах.
+    document.cookie = `currency=${next}; path=/; samesite=lax`;
     startTransition(() => {
       setCurrent(next);
       router.refresh();
