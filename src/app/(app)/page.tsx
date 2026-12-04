@@ -65,7 +65,7 @@ export default async function DashboardPage() {
           index={3}
           label="Общий остаток"
           value={<CountUp value={data.totalBalance} currency={currency} />}
-          delta={<span className="text-xs text-muted">все доходы минус все расходы</span>}
+          delta={<span className="text-xs text-muted">накоплено к концу месяца</span>}
           visual={null}
           plainDelta
           href="/finance"

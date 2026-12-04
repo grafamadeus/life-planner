@@ -62,7 +62,8 @@ export interface FinanceStore {
   listTransactions(from: string, to: string): Promise<Transaction[]>;
   listDebts(includeSettled?: boolean): Promise<Debt[]>;
   /** Все операции за всё время, только суммы: для общего остатка. */
-  listAllAmounts(): Promise<Pick<Transaction, "kind" | "amount" | "currency">[]>;
+  /** Все операции с датой раньше before (YYYY-MM-DD, не включая) */
+  listAllAmounts(before: string): Promise<Pick<Transaction, "kind" | "amount" | "currency">[]>;
 
   addTransaction(t: NewTransaction): Promise<void>;
   updateTransaction(id: string, t: NewTransaction): Promise<void>;
