@@ -25,7 +25,7 @@ NEXT_PUBLIC_DEMO=1 npm run dev
 ## Настоящий запуск
 
 1. Создайте проект на [supabase.com](https://supabase.com) (бесплатный тариф).
-2. В Supabase откройте **SQL Editor** и выполните по очереди файлы из `supabase/migrations/` (`0001_init.sql`, `0002_task_categories.sql`, `0003_grants.sql`, `0004_debt_cashflow.sql`).
+2. В Supabase откройте **SQL Editor** и выполните по очереди файлы из `supabase/migrations/` (`0001_init.sql`, `0002_task_categories.sql`, `0003_grants.sql`, `0004_debt_cashflow.sql`, `0005_debt_opened_on.sql`).
 3. Вход через Google:
    - В [Google Cloud Console](https://console.cloud.google.com/apis/credentials) создайте **OAuth client ID** (тип Web application).
    - В **Authorized redirect URIs** добавьте `https://<ваш-проект>.supabase.co/auth/v1/callback`.

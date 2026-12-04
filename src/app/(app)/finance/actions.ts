@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { financeStore } from "@/lib/data/store";
 import type { Kind } from "@/lib/data/types";
-import type { Currency } from "@/lib/format";
+import { toISODate, type Currency } from "@/lib/format";
 
 export type FormState = { ok: boolean; error?: string; at?: number };
 
@@ -129,6 +129,7 @@ export async function addDebt(
     person,
     amount: value,
     currency: currency(fd),
+    openedOn: date(fd, "openedOn") ?? toISODate(new Date()),
     dueDate: date(fd, "dueDate"),
     note: str(fd, "note") || null,
   };

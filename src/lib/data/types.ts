@@ -34,6 +34,8 @@ export type Debt = {
   person: string;
   amount: number;
   currency: Currency;
+  /** Когда взял или дал в долг */
+  openedOn: string;
   dueDate: string | null;
   note: string | null;
   settled: boolean;
