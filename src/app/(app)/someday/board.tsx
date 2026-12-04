@@ -31,6 +31,7 @@ export function SomedayBoard({
 
   const inFolder = list.filter((i) => folderId === "all" || i.folderId === folderId);
   const visible = inFolder.filter((i) => (show === "all" ? true : show === "done" ? i.done : !i.done));
+  const visibleIds = new Set(visible.map((i) => i.id));
   const current = folders.find((f) => f.id === folderId);
   const editingItem = editing && editing !== "new" ? list.find((i) => i.id === editing) : undefined;
 
@@ -99,27 +100,29 @@ export function SomedayBoard({
             </div>
           </div>
 
-          {visible.length === 0 ? (
+          {visible.length === 0 && (
             <Card index={3} className="py-16 text-center">
               <p className="text-muted">
                 {show === "done" ? "Здесь появится то, что уже сделано." : "Пока пусто. Добавьте первую карточку."}
               </p>
             </Card>
-          ) : (
-            <div className="columns-1 gap-4 sm:columns-2 2xl:columns-3">
-              {visible.map((i, k) => (
-                <ItemCard
-                  key={i.id}
-                  item={i}
-                  index={3 + Math.min(k, 8)}
-                  folder={folders.find((f) => f.id === i.folderId)}
-                  showFolder={folderId === "all"}
-                  onOpen={() => setEditing(i.id)}
-                  onToggle={() => toggle(i)}
-                />
-              ))}
-            </div>
           )}
+          {/* Все карточки остаются на странице, а лишние просто прячутся: смена папки
+              мгновенная, картинки не грузятся заново. */}
+          <div className={`columns-1 gap-4 sm:columns-2 2xl:columns-3 ${visible.length === 0 ? "hidden" : ""}`}>
+            {list.map((i, k) => (
+              <ItemCard
+                key={i.id}
+                item={i}
+                hidden={!visibleIds.has(i.id)}
+                index={3 + Math.min(k, 8)}
+                folder={folders.find((f) => f.id === i.folderId)}
+                showFolder={folderId === "all"}
+                onOpen={() => setEditing(i.id)}
+                onToggle={() => toggle(i)}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
@@ -253,6 +256,7 @@ function FolderDelete({ id, onDeleted }: { id: string; onDeleted: () => void }) 
 
 function ItemCard({
   item,
+  hidden,
   folder,
   showFolder,
   index,
@@ -260,6 +264,7 @@ function ItemCard({
   onToggle,
 }: {
   item: SomedayItem;
+  hidden: boolean;
   folder?: SomedayFolder;
   showFolder: boolean;
   index: number;
@@ -276,7 +281,7 @@ function ItemCard({
     <div
       className={`rise mb-4 break-inside-avoid transition-all duration-500 ${
         item.done ? "opacity-45 grayscale" : ""
-      }`}
+      } ${hidden ? "hidden" : ""}`}
       style={{ "--i": index } as React.CSSProperties}
     >
       <article className="group overflow-hidden rounded-[24px] bg-paper transition-shadow hover:shadow-[0_8px_30px_rgb(0_0_0/0.06)]">
