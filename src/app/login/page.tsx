@@ -1,4 +1,5 @@
 import { GoogleButton } from "./google-button";
+import { Logo } from "@/components/logo";
 
 export const metadata = { title: "Вход · Life Planner" };
 
@@ -11,9 +12,7 @@ export default async function LoginPage({
     <main className="flex min-h-screen items-center justify-center p-6">
       <div className="rise w-full max-w-sm rounded-[28px] bg-paper p-8">
         <div className="mb-8 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-ink text-lg font-extrabold text-paper">
-            L
-          </div>
+          <Logo />
           <div>
             <h1 className="text-xl font-semibold">Life Planner</h1>
             <p className="text-sm text-muted">Деньги, задачи и планы</p>

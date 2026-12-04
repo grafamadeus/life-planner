@@ -6,6 +6,7 @@ import { LogOut } from "lucide-react";
 import type { AppUser } from "@/lib/auth";
 import { NAV } from "./nav";
 import { useNavPending } from "./nav-pending";
+import { Logo } from "@/components/logo";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -34,9 +35,7 @@ export function TopNav({ user, demo }: { user: AppUser; demo: boolean }) {
   return (
     <header className="flex items-center justify-between gap-4">
       <Link href="/" onClick={(e) => start("/", e)} className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-ink text-lg font-extrabold text-paper">
-          L
-        </div>
+        <Logo />
         <div className="leading-tight">
           <div className="font-semibold">Life Planner</div>
           <div className="text-xs text-muted">Деньги, задачи, планы</div>
