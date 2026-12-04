@@ -2,8 +2,8 @@ import { PendingLink } from "@/components/nav-pending";
 import { ChevronLeft, ChevronRight, Plus, Tags } from "lucide-react";
 import { Card, CardTitle, Delta, pctChange } from "@/components/card";
 import { CategoryDonut } from "@/components/category-donut";
+import { CategoryFilterProvider } from "@/components/category-filter";
 import { CountUp } from "@/components/count-up";
-import { MiniBars, Ring, Sparkline } from "@/components/mini-charts";
 import { MonthlyBars } from "@/components/monthly-bars";
 import { PageHeader } from "@/components/page-header";
 import { Stat } from "@/components/stat";
@@ -13,6 +13,7 @@ import { CategoryManager } from "./category-manager";
 import { DebtForm } from "./debt-form";
 import { DebtList, TransactionList } from "./lists";
 import { ModalButton } from "./modal-button";
+import { ReconcileForm } from "./reconcile-form";
 import { TransactionForm } from "./transaction-form";
 
 export const metadata = { title: "Финансы · Life Planner" };
@@ -35,7 +36,6 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
 
   const balance = data.income - data.expense;
   const savedPct = data.income ? (balance / data.income) * 100 : 0;
-  const past = data.monthly.filter((m) => m.income || m.expense);
   const activeDebts = data.debts.filter((d) => !d.settled);
   const owedToMe = activeDebts.filter((d) => d.direction === "owed_to_me").reduce((s, d) => s + d.display, 0);
   const iOwe = activeDebts.filter((d) => d.direction === "i_owe").reduce((s, d) => s + d.display, 0);
@@ -102,7 +102,6 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
           label="Доходы"
           value={<CountUp value={data.income} currency={currency} />}
           delta={<Delta value={pctChange(data.income, data.prevIncome)} dark />}
-          visual={<MiniBars values={past.slice(-6).map((m) => m.income)} light />}
         />
         <Stat
           tone="paper"
@@ -110,7 +109,6 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
           label="Расходы"
           value={<CountUp value={data.expense} currency={currency} />}
           delta={<Delta value={pctChange(data.expense, data.prevExpense)} goodWhenUp={false} />}
-          visual={past.length > 1 && <Sparkline values={past.slice(-8).map((m) => m.expense)} />}
         />
         <Stat
           tone="stone"
@@ -118,7 +116,11 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
           label="Общий остаток"
           value={<CountUp value={data.totalBalance} currency={currency} />}
           delta={<span className="text-xs text-muted">накоплено к концу месяца</span>}
-          visual={null}
+          link={
+            <ModalButton title="Сверить остаток" label="Сверить остаток" className="link-u font-medium">
+              <ReconcileForm balance={data.balanceNow} currency={currency} />
+            </ModalButton>
+          }
           plainDelta
         />
         <Stat
@@ -127,7 +129,6 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
           label={isCurrent ? "Остаток за месяц" : `Остаток за ${monthName(monthDate).split(" ")[0].toLowerCase()}`}
           value={<CountUp value={balance} currency={currency} />}
           delta={<span className="text-xs text-muted">отложено {Math.max(0, Math.round(savedPct))}% дохода</span>}
-          visual={<Ring percent={savedPct} />}
           plainDelta
         />
         <Stat
@@ -141,11 +142,11 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
               мне {formatMoney(owedToMe, currency)} · я {formatMoney(iOwe, currency)}
             </span>
           }
-          visual={null}
           plainDelta
         />
       </div>
 
+      <CategoryFilterProvider>
       <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Card index={5}>
           <CardTitle hint={monthName(monthDate)}>Куда ушли деньги</CardTitle>
@@ -183,6 +184,7 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
           <DebtList items={data.debts} currency={currency} categories={data.categories} />
         </Card>
       </div>
+      </CategoryFilterProvider>
     </>
   );
 }

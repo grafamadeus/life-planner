@@ -102,11 +102,16 @@ export function supabaseStore(): FinanceStore {
 
     async listAllAmounts(before: string) {
       const { data } = check(
-        await (await db).from("transactions").select("kind, amount, currency").lt("occurred_on", before),
+        await (await db).from("transactions").select("kind, amount, currency, occurred_on").lt("occurred_on", before),
       );
-      return ((data ?? []) as { kind: Transaction["kind"]; amount: number; currency: Transaction["currency"] }[]).map(
-        (r) => ({ kind: r.kind, amount: Number(r.amount), currency: r.currency }),
-      );
+      return (
+        (data ?? []) as {
+          kind: Transaction["kind"];
+          amount: number;
+          currency: Transaction["currency"];
+          occurred_on: string;
+        }[]
+      ).map((r) => ({ kind: r.kind, amount: Number(r.amount), currency: r.currency, occurredOn: r.occurred_on }));
     },
 
     async listDebts(includeSettled = false) {

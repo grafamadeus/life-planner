@@ -166,7 +166,7 @@ export function demoStore(): FinanceStore {
         .map(enrich);
     },
     async listAllAmounts(before: string) {
-      return s.tx.filter((t) => t.occurredOn < before).map(({ kind, amount, currency }) => ({ kind, amount, currency }));
+      return s.tx.filter((t) => t.occurredOn < before).map(({ kind, amount, currency, occurredOn }) => ({ kind, amount, currency, occurredOn }));
     },
     async listDebts(includeSettled = false) {
       return s.debts

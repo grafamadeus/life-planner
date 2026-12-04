@@ -18,7 +18,7 @@ export function Stat({
   label: string;
   value: React.ReactNode;
   delta: React.ReactNode;
-  visual: React.ReactNode;
+  visual?: React.ReactNode;
   href?: string;
   link?: React.ReactNode;
   plainDelta?: boolean;
@@ -26,11 +26,12 @@ export function Stat({
 }) {
   const dark = tone === "ink";
   return (
-    <Card tone={tone} index={index} className={`flex flex-col ${className}`}>
+    <Card tone={tone} index={index} className={`@container flex flex-col ${className}`}>
       <div className={`text-sm ${dark ? "text-paper/70" : "text-muted"}`}>{label}</div>
       <div className="mt-2 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <div className="truncate text-[28px] font-semibold leading-tight tracking-tight">
+          {/* Сумма всегда целиком: на узкой карточке шрифт уменьшается по ширине карточки. */}
+          <div className="whitespace-nowrap text-[clamp(18px,11cqw,28px)] font-semibold leading-tight tracking-tight">
             {value}
           </div>
           <div className="mt-1.5 flex items-center gap-2 text-xs">
@@ -42,7 +43,7 @@ export function Stat({
             )}
           </div>
         </div>
-        <div className="shrink-0">{visual}</div>
+        {visual && <div className="shrink-0">{visual}</div>}
       </div>
       {link && (
         <div
