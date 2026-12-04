@@ -1,3 +1,4 @@
+import { DEBT_CATEGORY, debtTxKind, debtTxLabel } from "@/lib/debts";
 import { toISODate } from "@/lib/format";
 import type {
   Category,
@@ -122,12 +123,35 @@ export function demoStore(): FinanceStore {
       c.subcategories.some((x) => x.id === t.subcategoryId),
     );
     const sub = cat?.subcategories.find((x) => x.id === t.subcategoryId);
+    if (t.debtId && t.debtEvent) {
+      return {
+        ...t,
+        subcategoryName: debtTxLabel(t.kind, t.debtEvent),
+        categoryName: DEBT_CATEGORY.name,
+        categoryColor: DEBT_CATEGORY.color,
+      };
+    }
     return {
       ...t,
       subcategoryName: sub?.name ?? null,
       categoryName: cat?.name ?? null,
       categoryColor: cat?.color ?? null,
     };
+  };
+
+  /** Как триггер debt_cashflow в базе: операция при открытии и при возврате долга. */
+  const debtTx = (debtId: string, d: Omit<Debt, "id" | "settled">, event: "open" | "settle") => {
+    s.tx.push({
+      id: id(s),
+      kind: debtTxKind(d.direction, event),
+      amount: d.amount,
+      currency: d.currency,
+      occurredOn: toISODate(new Date()),
+      note: d.person,
+      subcategoryId: null,
+      debtId,
+      debtEvent: event,
+    });
   };
 
   return {
@@ -189,18 +213,29 @@ export function demoStore(): FinanceStore {
       );
     },
     async addDebt(d) {
-      s.debts.push({ ...d, id: id(s), settled: false });
+      const did = id(s);
+      s.debts.push({ ...d, id: did, settled: false });
+      debtTx(did, d, "open");
     },
     async updateDebt(did, d) {
       const x = s.debts.find((y) => y.id === did);
-      if (x) Object.assign(x, d);
+      if (!x) return;
+      Object.assign(x, d);
+      for (const t of s.tx) {
+        if (t.debtId !== did || !t.debtEvent) continue;
+        Object.assign(t, { kind: debtTxKind(x.direction, t.debtEvent), amount: x.amount, currency: x.currency, note: x.person });
+      }
     },
     async setDebtSettled(did, settled) {
       const d = s.debts.find((x) => x.id === did);
-      if (d) d.settled = settled;
+      if (!d || d.settled === settled) return;
+      d.settled = settled;
+      if (settled) debtTx(did, d, "settle");
+      else s.tx = s.tx.filter((t) => !(t.debtId === did && t.debtEvent === "settle"));
     },
     async deleteDebt(did) {
       s.debts = s.debts.filter((d) => d.id !== did);
+      s.tx = s.tx.filter((t) => t.debtId !== did);
     },
   };
 }

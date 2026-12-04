@@ -1,3 +1,4 @@
+import { DEBT_CATEGORY, debtTxLabel } from "@/lib/debts";
 import { createClient } from "@/lib/supabase/server";
 import type { Category, Debt, FinanceStore, Transaction } from "./types";
 
@@ -14,6 +15,8 @@ type TxRow = {
   occurred_on: string;
   note: string | null;
   subcategory_id: string | null;
+  debt_id: string | null;
+  debt_event: "open" | "settle" | null;
   subcategory: {
     name: string;
     category: { name: string; color: string } | null;
@@ -65,7 +68,7 @@ export function supabaseStore(): FinanceStore {
         await (await db)
           .from("transactions")
           .select(
-            "id, kind, amount, currency, occurred_on, note, subcategory_id, subcategory:subcategories(name, category:categories(name, color))",
+            "id, kind, amount, currency, occurred_on, note, subcategory_id, debt_id, debt_event, subcategory:subcategories(name, category:categories(name, color))",
           )
           .gte("occurred_on", from)
           .lt("occurred_on", to)
@@ -80,9 +83,13 @@ export function supabaseStore(): FinanceStore {
         occurredOn: r.occurred_on,
         note: r.note,
         subcategoryId: r.subcategory_id,
-        subcategoryName: r.subcategory?.name ?? null,
-        categoryName: r.subcategory?.category?.name ?? null,
-        categoryColor: r.subcategory?.category?.color ?? null,
+        subcategoryName: r.debt_event
+          ? debtTxLabel(r.kind, r.debt_event)
+          : (r.subcategory?.name ?? null),
+        categoryName: r.debt_id ? DEBT_CATEGORY.name : (r.subcategory?.category?.name ?? null),
+        categoryColor: r.debt_id ? DEBT_CATEGORY.color : (r.subcategory?.category?.color ?? null),
+        debtId: r.debt_id,
+        debtEvent: r.debt_event,
       }));
     },
 

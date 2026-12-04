@@ -23,6 +23,9 @@ export type Transaction = {
   subcategoryName: string | null;
   categoryName: string | null;
   categoryColor: string | null;
+  /** Операция создана долгом: при его открытии или возврате. Правится через сам долг. */
+  debtId?: string | null;
+  debtEvent?: "open" | "settle" | null;
 };
 
 export type Debt = {
