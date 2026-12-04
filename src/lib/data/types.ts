@@ -34,8 +34,12 @@ export type Debt = {
   person: string;
   amount: number;
   currency: Currency;
-  /** Когда взял или дал в долг */
+  /** Когда взял или дал в долг: дата операции в доходах/расходах */
   openedOn: string;
+  /** Деньги не передавались (например, работа сделана, оплаты ещё нет) */
+  noCash: boolean;
+  /** Куда записать операцию при возврате; нет — в «Долги» */
+  settleSubcategoryId: string | null;
   dueDate: string | null;
   note: string | null;
   settled: boolean;
@@ -50,13 +54,15 @@ export type NewTransaction = {
   note: string | null;
 };
 
-export type NewDebt = Omit<Debt, "id" | "settled">;
+export type NewDebt = Omit<Debt, "id" | "settled" | "openedOn"> & { openedOn?: string };
 
 /** Хранилище финансов: Supabase в боевом режиме, память сервера в демо. */
 export interface FinanceStore {
   listCategories(): Promise<Category[]>;
   listTransactions(from: string, to: string): Promise<Transaction[]>;
   listDebts(includeSettled?: boolean): Promise<Debt[]>;
+  /** Все операции за всё время, только суммы: для общего остатка. */
+  listAllAmounts(): Promise<Pick<Transaction, "kind" | "amount" | "currency">[]>;
 
   addTransaction(t: NewTransaction): Promise<void>;
   updateTransaction(id: string, t: NewTransaction): Promise<void>;

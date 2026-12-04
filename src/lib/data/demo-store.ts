@@ -104,13 +104,13 @@ function seed(): State {
   const inDays = (n: number) =>
     toISODate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n));
   s.debts.push(
-    { id: id(s), direction: "owed_to_me", person: "Эрлан", amount: 5000, currency: "KGS", openedOn: inDays(-12), dueDate: inDays(2), note: null, settled: false },
-    { id: id(s), direction: "owed_to_me", person: "Аяна", amount: 10000, currency: "KGS", openedOn: inDays(-20), dueDate: inDays(9), note: "За билеты", settled: false },
-    { id: id(s), direction: "owed_to_me", person: "Аяна", amount: 5000, currency: "KGS", openedOn: inDays(-6), dueDate: inDays(4), note: "Такси и ужин", settled: false },
-    { id: id(s), direction: "owed_to_me", person: "Аяна", amount: 3000, currency: "KGS", openedOn: inDays(-2), dueDate: null, note: "Подарок Эрлану", settled: false },
-    { id: id(s), direction: "i_owe", person: "Кредитная карта", amount: 250, currency: "USD", openedOn: inDays(-25), dueDate: inDays(6), note: "Минимальный платёж", settled: false },
-    { id: id(s), direction: "i_owe", person: "Айгерим", amount: 1500, currency: "KGS", openedOn: inDays(-9), dueDate: inDays(12), note: null, settled: false },
-    { id: id(s), direction: "owed_to_me", person: "Бакыт", amount: 3000, currency: "KGS", openedOn: inDays(-45), dueDate: inDays(-20), note: null, settled: true },
+    { id: id(s), direction: "owed_to_me", person: "Эрлан", amount: 5000, currency: "KGS", openedOn: inDays(-12), dueDate: inDays(2), note: null, noCash: false, settleSubcategoryId: null, settled: false },
+    { id: id(s), direction: "owed_to_me", person: "Аяна", amount: 10000, currency: "KGS", openedOn: inDays(-20), dueDate: inDays(9), note: "За билеты", noCash: false, settleSubcategoryId: null, settled: false },
+    { id: id(s), direction: "owed_to_me", person: "Аяна", amount: 5000, currency: "KGS", openedOn: inDays(-6), dueDate: inDays(4), note: "Такси и ужин", noCash: false, settleSubcategoryId: null, settled: false },
+    { id: id(s), direction: "owed_to_me", person: "Аяна", amount: 3000, currency: "KGS", openedOn: inDays(-2), dueDate: null, note: "Подарок Эрлану", noCash: false, settleSubcategoryId: null, settled: false },
+    { id: id(s), direction: "i_owe", person: "Кредитная карта", amount: 250, currency: "USD", openedOn: inDays(-25), dueDate: inDays(6), note: "Минимальный платёж", noCash: false, settleSubcategoryId: null, settled: false },
+    { id: id(s), direction: "i_owe", person: "Айгерим", amount: 1500, currency: "KGS", openedOn: inDays(-9), dueDate: inDays(12), note: null, noCash: false, settleSubcategoryId: null, settled: false },
+    { id: id(s), direction: "owed_to_me", person: "Бакыт", amount: 3000, currency: "KGS", openedOn: inDays(-45), dueDate: inDays(-20), note: null, noCash: false, settleSubcategoryId: null, settled: true },
   );
   return s;
 }
@@ -123,7 +123,7 @@ export function demoStore(): FinanceStore {
       c.subcategories.some((x) => x.id === t.subcategoryId),
     );
     const sub = cat?.subcategories.find((x) => x.id === t.subcategoryId);
-    if (t.debtId && t.debtEvent) {
+    if (t.debtId && t.debtEvent && !sub) {
       return {
         ...t,
         subcategoryName: debtTxLabel(t.kind, t.debtEvent),
@@ -141,6 +141,7 @@ export function demoStore(): FinanceStore {
 
   /** Как триггер debt_cashflow в базе: операция при открытии и при возврате долга. */
   const debtTx = (debtId: string, d: Omit<Debt, "id" | "settled">, event: "open" | "settle") => {
+    if (event === "open" && d.noCash) return;
     s.tx.push({
       id: id(s),
       kind: debtTxKind(d.direction, event),
@@ -148,7 +149,7 @@ export function demoStore(): FinanceStore {
       currency: d.currency,
       occurredOn: event === "open" ? d.openedOn : toISODate(new Date()),
       note: d.person,
-      subcategoryId: null,
+      subcategoryId: event === "settle" ? d.settleSubcategoryId : null,
       debtId,
       debtEvent: event,
     });
@@ -163,6 +164,9 @@ export function demoStore(): FinanceStore {
         .filter((t) => t.occurredOn >= from && t.occurredOn < to)
         .sort((a, b) => b.occurredOn.localeCompare(a.occurredOn) || b.id.localeCompare(a.id, undefined, { numeric: true }))
         .map(enrich);
+    },
+    async listAllAmounts() {
+      return s.tx.map(({ kind, amount, currency }) => ({ kind, amount, currency }));
     },
     async listDebts(includeSettled = false) {
       return s.debts
@@ -214,17 +218,22 @@ export function demoStore(): FinanceStore {
     },
     async addDebt(d) {
       const did = id(s);
-      s.debts.push({ ...d, id: did, settled: false });
-      debtTx(did, d, "open");
+      const full = { ...d, openedOn: d.openedOn ?? toISODate(new Date()) };
+      s.debts.push({ ...full, id: did, settled: false });
+      debtTx(did, full, "open");
     },
     async updateDebt(did, d) {
       const x = s.debts.find((y) => y.id === did);
       if (!x) return;
-      Object.assign(x, d);
+      Object.assign(x, { ...d, openedOn: d.openedOn ?? x.openedOn });
+      const hasOpen = s.tx.some((t) => t.debtId === did && t.debtEvent === "open");
+      if (x.noCash) s.tx = s.tx.filter((t) => !(t.debtId === did && t.debtEvent === "open"));
+      else if (!hasOpen) debtTx(did, x, "open");
       for (const t of s.tx) {
         if (t.debtId !== did || !t.debtEvent) continue;
         Object.assign(t, { kind: debtTxKind(x.direction, t.debtEvent), amount: x.amount, currency: x.currency, note: x.person });
         if (t.debtEvent === "open") t.occurredOn = x.openedOn;
+        if (t.debtEvent === "settle") t.subcategoryId = x.settleSubcategoryId;
       }
     },
     async setDebtSettled(did, settled) {

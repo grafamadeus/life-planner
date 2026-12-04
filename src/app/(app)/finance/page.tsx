@@ -95,7 +95,7 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         <Stat
           tone="ink"
           index={1}
@@ -115,7 +115,16 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
         <Stat
           tone="stone"
           index={3}
-          label={isCurrent ? "Остаток" : "Остаток за месяц"}
+          label="Общий остаток"
+          value={<CountUp value={data.totalBalance} currency={currency} />}
+          delta={<span className="text-xs text-muted">все доходы минус все расходы</span>}
+          visual={null}
+          plainDelta
+        />
+        <Stat
+          tone="stone"
+          index={3}
+          label={isCurrent ? "Остаток за месяц" : `Остаток за ${monthName(monthDate).split(" ")[0].toLowerCase()}`}
           value={<CountUp value={balance} currency={currency} />}
           delta={<span className="text-xs text-muted">отложено {Math.max(0, Math.round(savedPct))}% дохода</span>}
           visual={<Ring percent={savedPct} />}
@@ -124,6 +133,7 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
         <Stat
           tone="stone"
           index={4}
+          className="lg:col-span-2 2xl:col-span-1"
           label="Долги"
           value={<CountUp value={owedToMe - iOwe} currency={currency} />}
           delta={
@@ -164,13 +174,13 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
                   </>
                 }
               >
-                <DebtForm defaultCurrency="KGS" />
+                <DebtForm defaultCurrency="KGS" categories={data.categories} />
               </ModalButton>
             }
           >
             Долги
           </CardTitle>
-          <DebtList items={data.debts} currency={currency} />
+          <DebtList items={data.debts} currency={currency} categories={data.categories} />
         </Card>
       </div>
     </>

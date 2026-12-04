@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { useCloseModal } from "@/components/modal";
 import { Segmented } from "@/components/segmented";
-import type { Debt } from "@/lib/data/types";
+import type { Category, Debt } from "@/lib/data/types";
 import { toISODate, type Currency } from "@/lib/format";
 import { addDebt, type FormState } from "./actions";
 
@@ -11,9 +11,11 @@ import { addDebt, type FormState } from "./actions";
 export function DebtForm({
   defaultCurrency,
   initial,
+  categories,
 }: {
   defaultCurrency: Currency;
   initial?: Debt;
+  categories: Category[];
 }) {
   const close = useCloseModal();
   const [state, action, pending] = useActionState<FormState, FormData>(addDebt, {
@@ -21,6 +23,8 @@ export function DebtForm({
   });
   const [direction, setDirection] = useState<"owed_to_me" | "i_owe">(initial?.direction ?? "owed_to_me");
   const [currency, setCurrency] = useState<Currency>(initial?.currency ?? defaultCurrency);
+  const [noCash, setNoCash] = useState(initial?.noCash ?? false);
+  const incomeCats = categories.filter((c) => c.kind === "income" && c.subcategories.length);
 
   useEffect(() => {
     if (state.ok) close();
@@ -72,10 +76,52 @@ export function DebtForm({
         />
       </div>
 
+      {direction === "owed_to_me" && (
+        <div className="rounded-2xl bg-canvas p-3.5">
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              name="noCash"
+              checked={noCash}
+              onChange={(e) => setNoCash(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-ink)]"
+            />
+            <span>
+              <span className="block text-sm font-medium">Ожидаю оплату</span>
+              <span className="block text-xs text-muted">
+                Работу сделал, денег ещё не получил. В расходы не попадёт, а когда оплатят, запишется
+                в доходы.
+              </span>
+            </span>
+          </label>
+          {noCash && (
+            <label className="mt-3 block">
+              <span className="mb-1.5 block text-xs text-muted">Куда записать доход, когда оплатят</span>
+              <select
+                name="settleSubcategoryId"
+                defaultValue={initial?.settleSubcategoryId ?? ""}
+                className="field bg-paper"
+              >
+                <option value="">Долги</option>
+                {incomeCats.map((c) => (
+                  <optgroup key={c.id} label={c.name}>
+                    {c.subcategories.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      )}
+
       <div className="grid grid-cols-2 gap-2">
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium">
-            {direction === "owed_to_me" ? "Дал в долг" : "Взял в долг"}
+            {direction === "i_owe" ? "Взял в долг" : noCash ? "Должны с" : "Дал в долг"}
           </span>
           <input
             type="date"
@@ -89,7 +135,9 @@ export function DebtForm({
           <input type="date" name="dueDate" defaultValue={initial?.dueDate ?? ""} className="field" />
         </label>
       </div>
-      <p className="-mt-2 text-xs text-muted">Срок возврата появится в календаре задач.</p>
+      <p className="-mt-2 text-xs text-muted">
+        Дата взятия определяет месяц в доходах и расходах. Срок возврата появится в календаре задач.
+      </p>
 
       <input name="note" defaultValue={initial?.note ?? ""} placeholder="Заметка" className="field" />
 

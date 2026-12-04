@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { financeStore } from "@/lib/data/store";
-import type { Kind } from "@/lib/data/types";
+import type { Kind, NewDebt } from "@/lib/data/types";
 import { toISODate, type Currency } from "@/lib/format";
 
 export type FormState = { ok: boolean; error?: string; at?: number };
@@ -124,14 +124,19 @@ export async function addDebt(
   if (!person) return fail("Укажите, кто должен или кому");
   if (!value) return fail("Введите сумму больше нуля");
 
-  const d = {
-    direction: (str(fd, "direction") === "i_owe" ? "i_owe" : "owed_to_me") as "i_owe" | "owed_to_me",
+  const direction = str(fd, "direction") === "i_owe" ? "i_owe" : "owed_to_me";
+  // «Ожидаю оплату»: мне должны, но деньги от меня не уходили.
+  const noCash = direction === "owed_to_me" && fd.get("noCash") === "on";
+  const d: NewDebt = {
+    direction,
     person,
     amount: value,
     currency: currency(fd),
     openedOn: date(fd, "openedOn") ?? toISODate(new Date()),
     dueDate: date(fd, "dueDate"),
     note: str(fd, "note") || null,
+    noCash,
+    settleSubcategoryId: noCash ? str(fd, "settleSubcategoryId") || null : null,
   };
   const id = str(fd, "id");
   return run(() => (id ? financeStore().updateDebt(id, d) : financeStore().addDebt(d)));

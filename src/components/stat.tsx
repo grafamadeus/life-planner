@@ -11,6 +11,7 @@ export function Stat({
   href,
   link,
   plainDelta = false,
+  className = "",
 }: {
   tone: Tone;
   index: number;
@@ -21,10 +22,11 @@ export function Stat({
   href?: string;
   link?: React.ReactNode;
   plainDelta?: boolean;
+  className?: string;
 }) {
   const dark = tone === "ink";
   return (
-    <Card tone={tone} index={index} className="flex flex-col">
+    <Card tone={tone} index={index} className={`flex flex-col ${className}`}>
       <div className={`text-sm ${dark ? "text-paper/70" : "text-muted"}`}>{label}</div>
       <div className="mt-2 flex items-end justify-between gap-3">
         <div className="min-w-0">
