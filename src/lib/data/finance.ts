@@ -26,6 +26,8 @@ export type FinanceOverview = {
   expense: number;
   prevIncome: number;
   prevExpense: number;
+  /** Все доходы минус все расходы за всё время */
+  totalBalance: number;
   byCategory: CategorySlice[];
   monthly: MonthPoint[];
   /** Операции выбранного месяца; display — сумма в валюте показа */
@@ -65,11 +67,16 @@ export async function getFinanceOverview(
   const from = prevStart < yearStart ? prevStart : yearStart;
   const to = monthEnd > yearEnd ? monthEnd : yearEnd;
 
-  const [all, debts, categories] = await Promise.all([
+  const [all, debts, categories, amounts] = await Promise.all([
     store.listTransactions(from, to),
     store.listDebts(opts.includeSettledDebts),
     store.listCategories(),
+    store.listAllAmounts(),
   ]);
+  const totalBalance = amounts.reduce(
+    (s, t) => s + (t.kind === "income" ? 1 : -1) * fx(t.amount, t.currency),
+    0,
+  );
 
   const monthly: MonthPoint[] = MONTHS_SHORT.map((month, i) => ({
     month,
@@ -112,6 +119,7 @@ export async function getFinanceOverview(
     expense,
     prevIncome,
     prevExpense,
+    totalBalance,
     byCategory: [...slices]
       .map(([name, amount]) => ({ name, amount }))
       .sort((a, b) => b.amount - a.amount),

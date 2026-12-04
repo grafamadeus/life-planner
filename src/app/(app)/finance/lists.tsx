@@ -154,9 +154,11 @@ export function TransactionList({
 export function DebtList({
   items,
   currency,
+  categories,
 }: {
   items: (Debt & { display: number })[];
   currency: Currency;
+  categories: Category[];
 }) {
   const [editing, setEditing] = useState<Debt | null>(null);
   if (items.length === 0) {
@@ -175,7 +177,9 @@ export function DebtList({
         )}
       </ul>
       <Modal open={editing !== null} onClose={() => setEditing(null)} title="Долг">
-        {editing && <DebtForm key={editing.id} defaultCurrency="KGS" initial={editing} />}
+        {editing && (
+          <DebtForm key={editing.id} defaultCurrency="KGS" initial={editing} categories={categories} />
+        )}
       </Modal>
     </>
   );
@@ -277,7 +281,7 @@ function DebtRow({
         </div>
         <div className="truncate text-xs text-muted">
           {mine ? "должен мне" : "я должен"}
-          {` · с ${formatDate(d.openedOn)}`}
+          {d.noCash && !d.settled && " · ожидаю оплату"}
           {d.dueDate && (
             <span className={overdue ? "font-semibold text-down" : ""}>
               {" · "}

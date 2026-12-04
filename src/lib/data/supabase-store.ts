@@ -30,6 +30,8 @@ type DebtRow = {
   amount: number;
   currency: Debt["currency"];
   opened_on: string;
+  no_cash: boolean;
+  settle_subcategory_id: string | null;
   due_date: string | null;
   note: string | null;
   settled: boolean;
@@ -84,20 +86,33 @@ export function supabaseStore(): FinanceStore {
         occurredOn: r.occurred_on,
         note: r.note,
         subcategoryId: r.subcategory_id,
-        subcategoryName: r.debt_event
-          ? debtTxLabel(r.kind, r.debt_event)
-          : (r.subcategory?.name ?? null),
-        categoryName: r.debt_id ? DEBT_CATEGORY.name : (r.subcategory?.category?.name ?? null),
-        categoryColor: r.debt_id ? DEBT_CATEGORY.color : (r.subcategory?.category?.color ?? null),
+        // Операция долга без своей подкатегории идёт в «Долги».
+        subcategoryName:
+          r.debt_event && !r.subcategory
+            ? debtTxLabel(r.kind, r.debt_event)
+            : (r.subcategory?.name ?? null),
+        categoryName:
+          r.debt_id && !r.subcategory ? DEBT_CATEGORY.name : (r.subcategory?.category?.name ?? null),
+        categoryColor:
+          r.debt_id && !r.subcategory ? DEBT_CATEGORY.color : (r.subcategory?.category?.color ?? null),
         debtId: r.debt_id,
         debtEvent: r.debt_event,
       }));
     },
 
+    async listAllAmounts() {
+      const { data } = check(await (await db).from("transactions").select("kind, amount, currency"));
+      return ((data ?? []) as { kind: Transaction["kind"]; amount: number; currency: Transaction["currency"] }[]).map(
+        (r) => ({ kind: r.kind, amount: Number(r.amount), currency: r.currency }),
+      );
+    },
+
     async listDebts(includeSettled = false) {
       let q = (await db)
         .from("debts")
-        .select("id, direction, person, amount, currency, opened_on, due_date, note, settled")
+        .select(
+          "id, direction, person, amount, currency, opened_on, no_cash, settle_subcategory_id, due_date, note, settled",
+        )
         .order("settled")
         .order("due_date", { ascending: true, nullsFirst: false });
       if (!includeSettled) q = q.eq("settled", false);
@@ -109,6 +124,8 @@ export function supabaseStore(): FinanceStore {
         amount: Number(d.amount),
         currency: d.currency,
         openedOn: d.opened_on,
+        noCash: d.no_cash,
+        settleSubcategoryId: d.settle_subcategory_id,
         dueDate: d.due_date,
         note: d.note,
         settled: d.settled,
@@ -181,7 +198,9 @@ export function supabaseStore(): FinanceStore {
           person: d.person,
           amount: d.amount,
           currency: d.currency,
-          opened_on: d.openedOn,
+          ...(d.openedOn ? { opened_on: d.openedOn } : {}),
+          no_cash: d.noCash,
+          settle_subcategory_id: d.settleSubcategoryId,
           due_date: d.dueDate,
           note: d.note,
         }),
@@ -197,7 +216,9 @@ export function supabaseStore(): FinanceStore {
             person: d.person,
             amount: d.amount,
             currency: d.currency,
-            opened_on: d.openedOn,
+            ...(d.openedOn ? { opened_on: d.openedOn } : {}),
+            no_cash: d.noCash,
+            settle_subcategory_id: d.settleSubcategoryId,
             due_date: d.dueDate,
             note: d.note,
           })

@@ -39,7 +39,7 @@ export default async function DashboardPage() {
       <PageHeader title="Главная" withCurrency />
 
       {/* Показатели месяца */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         <Stat
           tone="ink"
           index={1}
@@ -63,7 +63,18 @@ export default async function DashboardPage() {
         <Stat
           tone="stone"
           index={3}
-          label="Остаток"
+          label="Общий остаток"
+          value={<CountUp value={data.totalBalance} currency={currency} />}
+          delta={<span className="text-xs text-muted">все доходы минус все расходы</span>}
+          visual={null}
+          plainDelta
+          href="/finance"
+          link="Финансы"
+        />
+        <Stat
+          tone="stone"
+          index={3}
+          label="Остаток за месяц"
           value={<CountUp value={balance} currency={currency} />}
           delta={<Delta value={pctChange(balance, prevBalance)} />}
           visual={<Ring percent={savedPct} />}
@@ -73,6 +84,7 @@ export default async function DashboardPage() {
         <Stat
           tone="stone"
           index={4}
+          className="lg:col-span-2 2xl:col-span-1"
           label="Когда-нибудь"
           value={<CountUp value={data.somedayCount} />}
           delta={
