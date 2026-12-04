@@ -149,7 +149,7 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
       <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card index={7}>
           <CardTitle hint={`${data.transactions.length} за месяц`}>Операции</CardTitle>
-          <TransactionList items={data.transactions} currency={currency} />
+          <TransactionList items={data.transactions} currency={currency} categories={data.categories} />
         </Card>
         <Card index={8}>
           <CardTitle

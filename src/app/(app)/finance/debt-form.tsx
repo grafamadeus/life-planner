@@ -3,16 +3,24 @@
 import { useActionState, useEffect, useState } from "react";
 import { useCloseModal } from "@/components/modal";
 import { Segmented } from "@/components/segmented";
+import type { Debt } from "@/lib/data/types";
 import type { Currency } from "@/lib/format";
 import { addDebt, type FormState } from "./actions";
 
-export function DebtForm({ defaultCurrency }: { defaultCurrency: Currency }) {
+/** Новый долг или правка существующего (initial). */
+export function DebtForm({
+  defaultCurrency,
+  initial,
+}: {
+  defaultCurrency: Currency;
+  initial?: Debt;
+}) {
   const close = useCloseModal();
   const [state, action, pending] = useActionState<FormState, FormData>(addDebt, {
     ok: false,
   });
-  const [direction, setDirection] = useState<"owed_to_me" | "i_owe">("owed_to_me");
-  const [currency, setCurrency] = useState<Currency>(defaultCurrency);
+  const [direction, setDirection] = useState<"owed_to_me" | "i_owe">(initial?.direction ?? "owed_to_me");
+  const [currency, setCurrency] = useState<Currency>(initial?.currency ?? defaultCurrency);
 
   useEffect(() => {
     if (state.ok) close();
@@ -20,6 +28,7 @@ export function DebtForm({ defaultCurrency }: { defaultCurrency: Currency }) {
 
   return (
     <form action={action} className="space-y-4">
+      {initial && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="direction" value={direction} />
       <input type="hidden" name="currency" value={currency} />
 
@@ -35,7 +44,8 @@ export function DebtForm({ defaultCurrency }: { defaultCurrency: Currency }) {
 
       <input
         name="person"
-        autoFocus
+        defaultValue={initial?.person}
+        autoFocus={!initial}
         placeholder={direction === "owed_to_me" ? "Кто должен" : "Кому должен"}
         className="field"
         autoComplete="off"
@@ -44,6 +54,7 @@ export function DebtForm({ defaultCurrency }: { defaultCurrency: Currency }) {
       <div className="flex gap-2">
         <input
           name="amount"
+          defaultValue={initial?.amount}
           inputMode="decimal"
           placeholder="Сумма"
           className="field text-xl font-semibold"
@@ -63,13 +74,13 @@ export function DebtForm({ defaultCurrency }: { defaultCurrency: Currency }) {
 
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium">Вернуть до</span>
-        <input type="date" name="dueDate" className="field" />
+        <input type="date" name="dueDate" defaultValue={initial?.dueDate ?? ""} className="field" />
         <span className="mt-1.5 block text-xs text-muted">
           Дата появится в календаре задач.
         </span>
       </label>
 
-      <input name="note" placeholder="Заметка" className="field" />
+      <input name="note" defaultValue={initial?.note ?? ""} placeholder="Заметка" className="field" />
 
       {state.error && <p className="text-sm text-down">{state.error}</p>}
 
@@ -77,7 +88,7 @@ export function DebtForm({ defaultCurrency }: { defaultCurrency: Currency }) {
         disabled={pending}
         className="w-full rounded-full bg-ink py-3.5 text-sm font-semibold text-paper transition hover:bg-ink/85 disabled:opacity-60"
       >
-        {pending ? "Сохраняю…" : "Добавить долг"}
+        {pending ? "Сохраняю…" : initial ? "Сохранить" : "Добавить долг"}
       </button>
     </form>
   );

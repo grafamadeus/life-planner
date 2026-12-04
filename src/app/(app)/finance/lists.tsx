@@ -2,10 +2,13 @@
 
 import { Check, ChevronDown, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
-import type { Debt, Transaction } from "@/lib/data/types";
+import { Modal } from "@/components/modal";
+import type { Category, Debt, Transaction } from "@/lib/data/types";
 import { formatDate, formatMoney, type Currency } from "@/lib/format";
 import { debtsWord, groupDebts, type DebtGroup } from "@/lib/debts";
 import { deleteDebt, deleteTransaction, setDebtSettled } from "./actions";
+import { DebtForm } from "./debt-form";
+import { TransactionForm } from "./transaction-form";
 
 /** Кнопка удаления в два нажатия, без системных диалогов. */
 function DeleteButton({ onConfirm, label }: { onConfirm: () => void; label: string }) {
@@ -32,11 +35,14 @@ function DeleteButton({ onConfirm, label }: { onConfirm: () => void; label: stri
 export function TransactionList({
   items,
   currency,
+  categories,
 }: {
   items: (Transaction & { display: number })[];
   currency: Currency;
+  categories: Category[];
 }) {
   const [pending, start] = useTransition();
+  const [editing, setEditing] = useState<Transaction | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const LIMIT = 12;
@@ -81,7 +87,11 @@ export function TransactionList({
                     >
                       {(t.subcategoryName ?? "?")[0]}
                     </div>
-                    <div className="min-w-0 flex-1">
+                    <button
+                      onClick={() => setEditing(t)}
+                      title="Изменить"
+                      className="min-w-0 flex-1 text-left"
+                    >
                       <div className="truncate text-sm font-medium">
                         {t.subcategoryName ?? "Без подкатегории"}
                       </div>
@@ -89,7 +99,7 @@ export function TransactionList({
                         {t.categoryName ?? "—"}
                         {t.note && ` · ${t.note}`}
                       </div>
-                    </div>
+                    </button>
                     <div className="text-right">
                       <div className={`text-sm font-semibold tabular-nums ${income ? "text-up" : ""}`}>
                         {income ? "+" : "−"}
@@ -123,6 +133,16 @@ export function TransactionList({
           {showAll ? "Свернуть" : `Показать все ${items.length}`}
         </button>
       )}
+      <Modal open={editing !== null} onClose={() => setEditing(null)} title="Операция">
+        {editing && (
+          <TransactionForm
+            key={editing.id}
+            categories={categories}
+            defaultCurrency="KGS"
+            initial={editing}
+          />
+        )}
+      </Modal>
     </div>
   );
 }
@@ -134,25 +154,39 @@ export function DebtList({
   items: (Debt & { display: number })[];
   currency: Currency;
 }) {
+  const [editing, setEditing] = useState<Debt | null>(null);
   if (items.length === 0) {
     return <p className="py-12 text-center text-sm text-muted">Долгов нет</p>;
   }
 
   return (
-    <ul className="divide-y divide-dashed divide-line">
-      {groupDebts(items).map((g) =>
-        g.items.length === 1 ? (
-          <DebtRow key={g.key} d={g.items[0]} currency={currency} />
-        ) : (
-          <DebtGroupRow key={g.key} g={g} currency={currency} />
-        ),
-      )}
-    </ul>
+    <>
+      <ul className="divide-y divide-dashed divide-line">
+        {groupDebts(items).map((g) =>
+          g.items.length === 1 ? (
+            <DebtRow key={g.key} d={g.items[0]} currency={currency} onEdit={setEditing} />
+          ) : (
+            <DebtGroupRow key={g.key} g={g} currency={currency} onEdit={setEditing} />
+          ),
+        )}
+      </ul>
+      <Modal open={editing !== null} onClose={() => setEditing(null)} title="Долг">
+        {editing && <DebtForm key={editing.id} defaultCurrency="KGS" initial={editing} />}
+      </Modal>
+    </>
   );
 }
 
 /** Человек с несколькими долгами: итог в одной строке, по нажатию раскрывается список. */
-function DebtGroupRow({ g, currency }: { g: DebtGroup; currency: Currency }) {
+function DebtGroupRow({
+  g,
+  currency,
+  onEdit,
+}: {
+  g: DebtGroup;
+  currency: Currency;
+  onEdit: (d: Debt) => void;
+}) {
   const [open, setOpen] = useState(false);
   const today = new Date().toISOString().slice(0, 10);
   const overdue = g.nextDue && g.nextDue < today;
@@ -194,7 +228,7 @@ function DebtGroupRow({ g, currency }: { g: DebtGroup; currency: Currency }) {
       {open && (
         <ul className="fade-in mb-2 ml-3 divide-y divide-dashed divide-line border-l border-line pl-4">
           {g.items.map((d) => (
-            <DebtRow key={d.id} d={d} currency={currency} hidePerson />
+            <DebtRow key={d.id} d={d} currency={currency} onEdit={onEdit} hidePerson />
           ))}
         </ul>
       )}
@@ -205,10 +239,12 @@ function DebtGroupRow({ g, currency }: { g: DebtGroup; currency: Currency }) {
 function DebtRow({
   d,
   currency,
+  onEdit,
   hidePerson = false,
 }: {
   d: Debt & { display: number };
   currency: Currency;
+  onEdit: (d: Debt) => void;
   hidePerson?: boolean;
 }) {
   const [, start] = useTransition();
@@ -231,7 +267,7 @@ function DebtRow({
       >
         {d.settled && <Check size={14} strokeWidth={3} />}
       </button>
-      <div className="min-w-0 flex-1">
+      <button onClick={() => onEdit(d)} title="Изменить" className="min-w-0 flex-1 text-left">
         <div className={`truncate font-medium ${d.settled ? "line-through" : ""}`}>
           {hidePerson ? d.note || (mine ? "Должен мне" : "Я должен") : d.person}
         </div>
@@ -246,7 +282,7 @@ function DebtRow({
           )}
           {!hidePerson && d.note && ` · ${d.note}`}
         </div>
-      </div>
+      </button>
       <div className="text-right">
         <div className={`font-semibold tabular-nums ${mine ? "text-up" : "text-down"}`}>
           {mine ? "+" : "−"}

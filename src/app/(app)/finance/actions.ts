@@ -54,15 +54,17 @@ export async function addTransaction(
   if (!subcategoryId) return fail("Выберите подкатегорию");
   if (!occurredOn) return fail("Укажите дату");
 
+  const t = {
+    kind,
+    amount: value,
+    currency: currency(fd),
+    subcategoryId,
+    occurredOn,
+    note: str(fd, "note") || null,
+  };
+  const id = str(fd, "id");
   return run(() =>
-    financeStore().addTransaction({
-      kind,
-      amount: value,
-      currency: currency(fd),
-      subcategoryId,
-      occurredOn,
-      note: str(fd, "note") || null,
-    }),
+    id ? financeStore().updateTransaction(id, t) : financeStore().addTransaction(t),
   );
 }
 
@@ -122,16 +124,16 @@ export async function addDebt(
   if (!person) return fail("Укажите, кто должен или кому");
   if (!value) return fail("Введите сумму больше нуля");
 
-  return run(() =>
-    financeStore().addDebt({
-      direction: str(fd, "direction") === "i_owe" ? "i_owe" : "owed_to_me",
-      person,
-      amount: value,
-      currency: currency(fd),
-      dueDate: date(fd, "dueDate"),
-      note: str(fd, "note") || null,
-    }),
-  );
+  const d = {
+    direction: (str(fd, "direction") === "i_owe" ? "i_owe" : "owed_to_me") as "i_owe" | "owed_to_me",
+    person,
+    amount: value,
+    currency: currency(fd),
+    dueDate: date(fd, "dueDate"),
+    note: str(fd, "note") || null,
+  };
+  const id = str(fd, "id");
+  return run(() => (id ? financeStore().updateDebt(id, d) : financeStore().addDebt(d)));
 }
 
 export async function setDebtSettled(id: string, settled: boolean) {
