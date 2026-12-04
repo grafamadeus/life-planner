@@ -1,7 +1,8 @@
 "use client";
 
-import { Check, ChevronDown, Trash2 } from "lucide-react";
-import { useState, useTransition } from "react";
+import { Check, ChevronDown, Trash2, X } from "lucide-react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useCategoryFilter } from "@/components/category-filter";
 import { Modal } from "@/components/modal";
 import type { Category, Debt, Transaction } from "@/lib/data/types";
 import { formatDate, formatMoney, type Currency } from "@/lib/format";
@@ -33,7 +34,7 @@ function DeleteButton({ onConfirm, label }: { onConfirm: () => void; label: stri
 }
 
 export function TransactionList({
-  items,
+  items: allItems,
   currency,
   categories,
 }: {
@@ -46,8 +47,42 @@ export function TransactionList({
   const [removing, setRemoving] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const LIMIT = 12;
+  const filter = useCategoryFilter();
+  const only = filter?.selected ?? null;
+  const top = useRef<HTMLDivElement>(null);
+  // Фильтр из «Куда ушли деньги»: только расходы этой категории.
+  const items = only
+    ? allItems.filter((t) => t.kind === "expense" && (t.categoryName ?? "Без категории") === only)
+    : allItems;
 
-  if (items.length === 0) {
+  // На телефоне список ниже диаграммы: после выбора категории прокручиваем к нему.
+  useEffect(() => {
+    const el = top.current;
+    if (!only || !el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top > window.innerHeight || r.bottom < 0) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [only]);
+
+  const chip = only && (
+    <div className="mb-3 flex items-center gap-2 text-sm">
+      <button
+        onClick={() => filter?.toggle(null)}
+        className="flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-paper transition hover:bg-ink/85"
+        aria-label="Снять фильтр"
+      >
+        {only} <X size={13} />
+      </button>
+      <span className="text-xs text-muted">
+        {items.length} {items.length === 1 ? "операция" : items.length < 5 && items.length > 0 ? "операции" : "операций"} ·{" "}
+        {formatMoney(
+          items.reduce((s, t) => s + t.display, 0),
+          currency,
+        )}
+      </span>
+    </div>
+  );
+
+  if (allItems.length === 0) {
     return (
       <p className="py-12 text-center text-sm text-muted">
         В этом месяце операций нет. Нажмите «Операция», чтобы добавить первую.
@@ -55,12 +90,13 @@ export function TransactionList({
     );
   }
 
-  const visible = showAll ? items : items.slice(0, LIMIT);
+  const visible = showAll || only ? items : items.slice(0, LIMIT);
   const byDay = new Map<string, typeof items>();
   for (const t of visible) byDay.set(t.occurredOn, [...(byDay.get(t.occurredOn) ?? []), t]);
 
   return (
-    <div className="space-y-5">
+    <div ref={top} className="scroll-mt-24 space-y-5">
+      {chip}
       {[...byDay].map(([day, list]) => {
         const net = list.reduce((s, t) => s + (t.kind === "income" ? t.display : -t.display), 0);
         return (
@@ -129,7 +165,7 @@ export function TransactionList({
           </div>
         );
       })}
-      {items.length > LIMIT && (
+      {!only && items.length > LIMIT && (
         <button
           onClick={() => setShowAll((v) => !v)}
           className="w-full rounded-full bg-canvas py-2.5 text-sm font-medium transition hover:bg-stone"
@@ -282,7 +318,7 @@ function DebtRow({
         <div className="truncate text-xs text-muted">
           {mine ? "должен мне" : "я должен"}
           {` · с ${formatDate(d.openedOn)}`}
-          {d.noCash && !d.settled && " · ожидаю оплату"}
+          {d.noCash && !d.settled && (mine ? " · ожидаю оплату" : " · без передачи денег")}
           {d.dueDate && (
             <span className={overdue ? "font-semibold text-down" : ""}>
               {" · "}

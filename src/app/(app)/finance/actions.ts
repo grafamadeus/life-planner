@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getFinanceOverview } from "@/lib/data/finance";
 import { financeStore } from "@/lib/data/store";
 import type { Kind, NewDebt } from "@/lib/data/types";
 import { toISODate, type Currency } from "@/lib/format";
@@ -125,8 +126,8 @@ export async function addDebt(
   if (!value) return fail("Введите сумму больше нуля");
 
   const direction = str(fd, "direction") === "i_owe" ? "i_owe" : "owed_to_me";
-  // «Ожидаю оплату»: мне должны, но деньги от меня не уходили.
-  const noCash = direction === "owed_to_me" && fd.get("noCash") === "on";
+  // «Ожидаю оплату» / «Без передачи денег»: долг есть, но деньги не передавались.
+  const noCash = fd.get("noCash") === "on";
   const d: NewDebt = {
     direction,
     person,
@@ -150,4 +151,50 @@ export async function setDebtSettled(id: string, settled: boolean) {
 export async function deleteDebt(id: string) {
   await financeStore().deleteDebt(id);
   revalidatePath("/", "layout");
+}
+
+const ADJUST_CATEGORY = "Корректировка";
+const ADJUST_SUBCATEGORY = "Сверка остатка";
+
+/** Подкатегория «Корректировка → Сверка остатка» нужного вида; создаётся при первой сверке. */
+async function adjustmentSubcategory(kind: Kind) {
+  const store = financeStore();
+  const cats = await store.listCategories();
+  const cat = cats.find((c) => c.kind === kind && c.name === ADJUST_CATEGORY);
+  const sub = cat?.subcategories.find((s) => s.name === ADJUST_SUBCATEGORY);
+  if (sub) return sub.id;
+  const catId = cat?.id ?? (await store.addCategory({ name: ADJUST_CATEGORY, kind, color: "#a3a29d" }));
+  return store.addSubcategory(catId, ADJUST_SUBCATEGORY);
+}
+
+/**
+ * «Сверить остаток»: человек вводит, сколько денег на самом деле.
+ * Разницу с «Общим остатком» записываем сегодняшней операцией-корректировкой.
+ */
+export async function reconcileBalance(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
+  const raw = str(fd, "actual").replace(/\s/g, "").replace(",", ".");
+  const actual = Number(raw);
+  if (!raw || !isFinite(actual)) return fail("Введите сумму, которая сейчас на счету");
+
+  try {
+    const { balanceNow, currency: cur } = await getFinanceOverview(new Date());
+    const diff = Math.round((actual - balanceNow) * 100) / 100;
+    if (Math.abs(diff) < 0.01) return fail("Остаток уже совпадает, корректировка не нужна");
+    const kind: Kind = diff > 0 ? "income" : "expense";
+    await financeStore().addTransaction({
+      kind,
+      amount: Math.abs(diff),
+      currency: cur,
+      subcategoryId: await adjustmentSubcategory(kind),
+      occurredOn: toISODate(new Date()),
+      note: "Сверка с реальным остатком",
+    });
+    return done();
+  } catch (e) {
+    console.error(e);
+    return fail("Не удалось сохранить. Попробуйте ещё раз.");
+  }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useCategoryFilter } from "@/components/category-filter";
 import type { CategorySlice } from "@/lib/data/dashboard";
 import { formatMoney, type Currency } from "@/lib/format";
 
@@ -10,6 +11,8 @@ const SHADES = ["#141414", "#4a4a47", "#7b7a75", "#a3a29d", "#c4c3be", "#dcdbd7"
 /**
  * Кольцевая диаграмма трат по категориям. При наведении на сектор
  * или строку списка в центре видна сумма и доля категории.
+ * Если на странице есть фильтр категорий, клик по строке или сектору
+ * фильтрует операции по этой категории.
  */
 export function CategoryDonut({
   data,
@@ -19,6 +22,9 @@ export function CategoryDonut({
   currency: Currency;
 }) {
   const [hover, setHover] = useState<number | null>(null);
+  const filter = useCategoryFilter();
+  const selectedIdx = filter?.selected ? data.findIndex((d) => d.name === filter.selected) : -1;
+  const selected = selectedIdx >= 0 ? selectedIdx : null;
   const total = data.reduce((s, d) => s + d.amount, 0);
 
   if (total === 0) {
@@ -41,7 +47,8 @@ export function CategoryDonut({
     color: SHADES[Math.min(i, SHADES.length - 1)],
   }));
 
-  const focus = hover !== null ? data[hover] : data[0];
+  const active = hover ?? selected;
+  const focus = active !== null ? data[active] : data[0];
   const focusPct = Math.round((focus.amount / total) * 100);
 
   return (
@@ -56,20 +63,22 @@ export function CategoryDonut({
               r={r}
               fill="none"
               stroke={s.color}
-              strokeWidth={hover === s.i ? 26 : 20}
+              strokeWidth={active === s.i ? 26 : 20}
+              opacity={selected !== null && selected !== s.i ? 0.35 : 1}
               strokeDasharray={`${Math.max(0, s.len - gap)} ${c}`}
               strokeDashoffset={-s.offset}
               className="rise cursor-pointer transition-[stroke-width] duration-300"
               style={{ "--i": s.i + 3 } as React.CSSProperties}
               onMouseEnter={() => setHover(s.i)}
               onMouseLeave={() => setHover(null)}
+              onClick={() => filter?.toggle(s.name)}
             />
           ))}
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
           <div className="text-3xl font-semibold tracking-tight">{focusPct}%</div>
           <div className="max-w-24 truncate text-xs text-muted">{focus.name}</div>
-          {hover !== null && (
+          {active !== null && (
             <div className="mt-0.5 text-xs font-semibold">
               {formatMoney(focus.amount, currency)}
             </div>
@@ -83,8 +92,13 @@ export function CategoryDonut({
             key={s.name}
             onMouseEnter={() => setHover(s.i)}
             onMouseLeave={() => setHover(null)}
-            className={`flex cursor-default items-center gap-3 rounded-xl px-2 py-1.5 text-sm transition-colors ${
-              hover === s.i ? "bg-canvas" : ""
+            onClick={() => filter?.toggle(s.name)}
+            role={filter ? "button" : undefined}
+            aria-pressed={filter ? selected === s.i : undefined}
+            className={`flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm transition ${
+              filter ? "cursor-pointer" : "cursor-default"
+            } ${selected === s.i ? "bg-stone" : hover === s.i ? "bg-canvas" : ""} ${
+              selected !== null && selected !== s.i ? "opacity-50" : ""
             }`}
           >
             <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: s.color }} />

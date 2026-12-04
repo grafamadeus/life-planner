@@ -5,7 +5,6 @@ import { Stat } from "@/components/stat";
 import { CategoryDonut } from "@/components/category-donut";
 import { CountUp } from "@/components/count-up";
 import { Gauge } from "@/components/gauge";
-import { MiniBars, Ring, Sparkline } from "@/components/mini-charts";
 import { MonthlyBars } from "@/components/monthly-bars";
 import { PageHeader } from "@/components/page-header";
 import { getDashboardData } from "@/lib/data/dashboard";
@@ -26,9 +25,6 @@ export default async function DashboardPage() {
   const prevBalance = data.prevIncome - data.prevExpense;
   const savedPct = data.income ? (balance / data.income) * 100 : 0;
 
-  const past = data.monthly.filter((m) => m.income || m.expense);
-  const lastIncomes = past.slice(-6).map((m) => m.income);
-  const lastExpenses = past.slice(-8).map((m) => m.expense);
 
   const done = data.tasksToday.filter((t) => t.done).length;
   const owedToMe = sum(data.debts.filter((d) => d.direction === "owed_to_me"));
@@ -46,7 +42,6 @@ export default async function DashboardPage() {
           label="Доходы"
           value={<CountUp value={data.income} currency={currency} />}
           delta={<Delta value={pctChange(data.income, data.prevIncome)} dark />}
-          visual={<MiniBars values={lastIncomes} light />}
           href="/finance"
           link="Все доходы"
         />
@@ -56,7 +51,6 @@ export default async function DashboardPage() {
           label="Расходы"
           value={<CountUp value={data.expense} currency={currency} />}
           delta={<Delta value={pctChange(data.expense, data.prevExpense)} goodWhenUp={false} />}
-          visual={lastExpenses.length > 1 && <Sparkline values={lastExpenses} />}
           href="/finance"
           link="Все расходы"
         />
@@ -66,7 +60,6 @@ export default async function DashboardPage() {
           label="Общий остаток"
           value={<CountUp value={data.totalBalance} currency={currency} />}
           delta={<span className="text-xs text-muted">накоплено к концу месяца</span>}
-          visual={null}
           plainDelta
           href="/finance"
           link="Финансы"
@@ -77,7 +70,6 @@ export default async function DashboardPage() {
           label="Остаток за месяц"
           value={<CountUp value={balance} currency={currency} />}
           delta={<Delta value={pctChange(balance, prevBalance)} />}
-          visual={<Ring percent={savedPct} />}
           href="/finance"
           link="Куда уходят деньги"
         />
@@ -92,7 +84,6 @@ export default async function DashboardPage() {
               уже сделано {data.somedayDone}
             </span>
           }
-          visual={<MiniBars values={[3, 5, 4, 6, 5, 7, 6, 8, 7, 9]} />}
           href="/someday"
           link="Открыть список"
           plainDelta
