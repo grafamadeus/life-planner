@@ -26,6 +26,11 @@ function parse(fd: FormData): TaskInput | string {
   };
 }
 
+/** Сегодняшняя дата по Бишкеку: новая задача без даты получает её. */
+function todayInBishkek() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bishkek" }).format(new Date());
+}
+
 async function run(fn: () => Promise<unknown>): Promise<TaskFormState> {
   try {
     await fn();
@@ -55,7 +60,7 @@ export async function saveTask(
       input.categoryId = cats.find((c) => c.name === newCategory)?.id ?? null;
     }
     if (id) await store.update(id, input);
-    else await store.add(input);
+    else await store.add({ ...input, dueDate: input.dueDate ?? todayInBishkek() });
   });
 }
 
