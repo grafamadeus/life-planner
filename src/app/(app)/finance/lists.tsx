@@ -88,9 +88,9 @@ export function TransactionList({
                       {(t.subcategoryName ?? "?")[0]}
                     </div>
                     <button
-                      onClick={() => setEditing(t)}
-                      title="Изменить"
-                      className="min-w-0 flex-1 text-left"
+                      onClick={() => !t.debtId && setEditing(t)}
+                      title={t.debtId ? "Меняется вместе с долгом" : "Изменить"}
+                      className={`min-w-0 flex-1 text-left ${t.debtId ? "cursor-default" : ""}`}
                     >
                       <div className="truncate text-sm font-medium">
                         {t.subcategoryName ?? "Без подкатегории"}
@@ -111,13 +111,17 @@ export function TransactionList({
                         </div>
                       )}
                     </div>
-                    <DeleteButton
-                      label="Удалить операцию"
-                      onConfirm={() => {
-                        setRemoving(t.id);
-                        start(() => deleteTransaction(t.id));
-                      }}
-                    />
+                    {t.debtId ? (
+                      <span className="w-[26px] shrink-0" />
+                    ) : (
+                      <DeleteButton
+                        label="Удалить операцию"
+                        onConfirm={() => {
+                          setRemoving(t.id);
+                          start(() => deleteTransaction(t.id));
+                        }}
+                      />
+                    )}
                   </li>
                 );
               })}
