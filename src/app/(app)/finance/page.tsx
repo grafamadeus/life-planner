@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/nav-pending";
 import { ChevronLeft, ChevronRight, Plus, Tags } from "lucide-react";
 import { Card, CardTitle, Delta, pctChange } from "@/components/card";
 import { CategoryDonut } from "@/components/category-donut";
@@ -49,21 +49,21 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
         withCurrency
         center={
           <div className="flex items-center gap-1 rounded-full bg-paper p-1 text-sm">
-            <Link
+            <PendingLink
               href={`/finance?month=${monthParam(prev)}`}
               className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-canvas"
               aria-label="Предыдущий месяц"
             >
               <ChevronLeft size={16} />
-            </Link>
+            </PendingLink>
             <span className="min-w-36 text-center font-medium">{monthName(monthDate)}</span>
-            <Link
+            <PendingLink
               href={`/finance?month=${monthParam(next)}`}
               className="flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-canvas"
               aria-label="Следующий месяц"
             >
               <ChevronRight size={16} />
-            </Link>
+            </PendingLink>
           </div>
         }
         actions={

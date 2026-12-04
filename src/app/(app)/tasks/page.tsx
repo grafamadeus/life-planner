@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/nav-pending";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { convert, getDisplayCurrency, getKgsPerUsd } from "@/lib/currency";
@@ -48,20 +48,20 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
         title="Задачи"
         center={
           <div className="flex items-center gap-1 rounded-full bg-paper p-1 text-sm">
-            <Link href={`/tasks?month=${monthParam(prev)}`} className={nav} aria-label="Предыдущий месяц">
+            <PendingLink href={`/tasks?month=${monthParam(prev)}`} className={nav} aria-label="Предыдущий месяц">
               <ChevronLeft size={16} />
-            </Link>
+            </PendingLink>
             <span className="min-w-36 text-center font-medium">{monthName(monthDate)}</span>
-            <Link href={`/tasks?month=${monthParam(next)}`} className={nav} aria-label="Следующий месяц">
+            <PendingLink href={`/tasks?month=${monthParam(next)}`} className={nav} aria-label="Следующий месяц">
               <ChevronRight size={16} />
-            </Link>
+            </PendingLink>
           </div>
         }
         actions={
           !isCurrent && (
-            <Link href="/tasks" className="rounded-full bg-paper px-4 py-2.5 text-sm font-medium transition hover:bg-stone/60">
+            <PendingLink href="/tasks" className="rounded-full bg-paper px-4 py-2.5 text-sm font-medium transition hover:bg-stone/60">
               Сегодня
-            </Link>
+            </PendingLink>
           )
         }
       />
