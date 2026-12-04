@@ -20,15 +20,17 @@ export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
   }
 
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  const user = data.user;
-  if (!user) return null;
+  // getClaims проверяет токен на месте, без запроса к серверу входа на каждой странице.
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
 
-  const meta = user.user_metadata ?? {};
+  const meta = (claims.user_metadata ?? {}) as Record<string, string | undefined>;
+  const email = typeof claims.email === "string" ? claims.email : "";
   return {
-    id: user.id,
-    name: meta.full_name ?? meta.name ?? user.email ?? "Пользователь",
-    email: user.email ?? "",
+    id: claims.sub,
+    name: meta.full_name ?? meta.name ?? (email || "Пользователь"),
+    email,
     avatarUrl: meta.avatar_url ?? meta.picture ?? null,
   };
 });

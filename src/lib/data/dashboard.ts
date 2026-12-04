@@ -21,9 +21,10 @@ export type DashboardData = FinanceOverview & {
 export async function getDashboardData(): Promise<DashboardData> {
   const today = toISODate(new Date());
   const tomorrow = toISODate(new Date(Date.now() + 86_400_000));
-  const [finance, tasks] = await Promise.all([
+  const [finance, tasks, folders] = await Promise.all([
     getFinanceOverview(new Date()),
     taskStore().listByDate(today, tomorrow),
+    somedayStore().listFolders(),
   ]);
   finance.debts = finance.debts.slice(0, 5);
   const tasksToday = tasks.map(({ id, title, urgent, important, done }) => ({
@@ -33,8 +34,6 @@ export async function getDashboardData(): Promise<DashboardData> {
     important,
     done,
   }));
-
-  const folders = await somedayStore().listFolders();
 
   return {
     ...finance,
