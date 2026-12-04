@@ -9,6 +9,7 @@ import { MiniBars, Ring, Sparkline } from "@/components/mini-charts";
 import { MonthlyBars } from "@/components/monthly-bars";
 import { PageHeader } from "@/components/page-header";
 import { getDashboardData } from "@/lib/data/dashboard";
+import { debtsWord, groupDebts } from "@/lib/debts";
 import { formatDate, formatMoney } from "@/lib/format";
 
 const QUADRANT = {
@@ -150,23 +151,28 @@ export default async function DashboardPage() {
             <p className="py-12 text-center text-sm text-muted">Долгов нет</p>
           ) : (
             <ul className="divide-y divide-dashed divide-line">
-              {data.debts.map((d) => {
-                const mine = d.direction === "owed_to_me";
+              {groupDebts(data.debts).slice(0, 5).map((g) => {
+                const plus = g.net >= 0;
+                const one = g.items.length === 1 ? g.items[0] : null;
                 return (
-                  <li key={d.id} className="flex items-center gap-4 py-3.5">
+                  <li key={g.key} className="flex items-center gap-4 py-3.5">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-canvas text-sm font-semibold">
-                      {d.person[0]}
+                      {g.person[0]?.toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-medium">{d.person}</div>
+                      <div className="truncate font-medium">{g.person}</div>
                       <div className="text-xs text-muted">
-                        {mine ? "должен мне" : "я должен"}
-                        {d.dueDate && ` · вернуть до ${formatDate(d.dueDate)}`}
+                        {one
+                          ? one.direction === "owed_to_me"
+                            ? "должен мне"
+                            : "я должен"
+                          : `${g.active} ${debtsWord(g.active)}`}
+                        {g.nextDue && ` · вернуть до ${formatDate(g.nextDue)}`}
                       </div>
                     </div>
-                    <div className={`font-semibold tabular-nums ${mine ? "text-up" : "text-down"}`}>
-                      {mine ? "+" : "−"}
-                      {formatMoney(d.display, currency)}
+                    <div className={`font-semibold tabular-nums ${plus ? "text-up" : "text-down"}`}>
+                      {plus ? "+" : "−"}
+                      {formatMoney(Math.abs(g.net), currency)}
                     </div>
                   </li>
                 );

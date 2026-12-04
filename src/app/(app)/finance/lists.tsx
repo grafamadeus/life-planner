@@ -1,9 +1,10 @@
 "use client";
 
-import { Check, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import type { Debt, Transaction } from "@/lib/data/types";
 import { formatDate, formatMoney, type Currency } from "@/lib/format";
+import { debtsWord, groupDebts, type DebtGroup } from "@/lib/debts";
 import { deleteDebt, deleteTransaction, setDebtSettled } from "./actions";
 
 /** Кнопка удаления в два нажатия, без системных диалогов. */
@@ -133,66 +134,131 @@ export function DebtList({
   items: (Debt & { display: number })[];
   currency: Currency;
 }) {
-  const [, start] = useTransition();
-  const today = new Date().toISOString().slice(0, 10);
-
   if (items.length === 0) {
     return <p className="py-12 text-center text-sm text-muted">Долгов нет</p>;
   }
 
   return (
     <ul className="divide-y divide-dashed divide-line">
-      {items.map((d) => {
-        const mine = d.direction === "owed_to_me";
-        const overdue = !d.settled && d.dueDate && d.dueDate < today;
-        return (
-          <li
-            key={d.id}
-            className={`group flex items-center gap-3 py-3 transition-opacity duration-300 ${
-              d.settled ? "opacity-40" : ""
-            }`}
-          >
-            <button
-              onClick={() => start(() => setDebtSettled(d.id, !d.settled))}
-              aria-label={d.settled ? "Отметить как не возвращённый" : "Отметить как возвращённый"}
-              title={d.settled ? "Вернуть в активные" : "Вернули"}
-              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-colors ${
-                d.settled ? "border-ink bg-ink text-paper" : "border-ink/25 hover:border-ink"
-              }`}
-            >
-              {d.settled && <Check size={14} strokeWidth={3} />}
-            </button>
-            <div className="min-w-0 flex-1">
-              <div className={`truncate font-medium ${d.settled ? "line-through" : ""}`}>
-                {d.person}
-              </div>
-              <div className="truncate text-xs text-muted">
-                {mine ? "должен мне" : "я должен"}
-                {d.dueDate && (
-                  <span className={overdue ? "font-semibold text-down" : ""}>
-                    {" · "}
-                    {overdue ? "просрочено, " : "до "}
-                    {formatDate(d.dueDate)}
-                  </span>
-                )}
-                {d.note && ` · ${d.note}`}
-              </div>
-            </div>
-            <div className="text-right">
-              <div className={`font-semibold tabular-nums ${mine ? "text-up" : "text-down"}`}>
-                {mine ? "+" : "−"}
-                {formatMoney(d.display, currency)}
-              </div>
-              {d.currency !== currency && (
-                <div className="text-[11px] text-muted tabular-nums">
-                  {formatMoney(d.amount, d.currency)}
-                </div>
-              )}
-            </div>
-            <DeleteButton label="Удалить долг" onConfirm={() => start(() => deleteDebt(d.id))} />
-          </li>
-        );
-      })}
+      {groupDebts(items).map((g) =>
+        g.items.length === 1 ? (
+          <DebtRow key={g.key} d={g.items[0]} currency={currency} />
+        ) : (
+          <DebtGroupRow key={g.key} g={g} currency={currency} />
+        ),
+      )}
     </ul>
+  );
+}
+
+/** Человек с несколькими долгами: итог в одной строке, по нажатию раскрывается список. */
+function DebtGroupRow({ g, currency }: { g: DebtGroup; currency: Currency }) {
+  const [open, setOpen] = useState(false);
+  const today = new Date().toISOString().slice(0, 10);
+  const overdue = g.nextDue && g.nextDue < today;
+  const plus = g.net >= 0;
+  return (
+    <li className={g.active === 0 ? "opacity-40" : undefined}>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-3 py-3 text-left"
+      >
+        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-canvas text-[11px] font-semibold">
+          {g.person[0]?.toUpperCase()}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="truncate font-medium">{g.person}</div>
+          <div className="truncate text-xs text-muted">
+            {g.active > 0 ? `${g.active} ${debtsWord(g.active)}` : "всё возвращено"}
+            {g.nextDue && (
+              <span className={overdue ? "font-semibold text-down" : ""}>
+                {" · "}
+                {overdue ? "просрочено, " : "ближайший до "}
+                {formatDate(g.nextDue)}
+              </span>
+            )}
+          </div>
+        </div>
+        {g.active > 0 && (
+          <div className={`font-semibold tabular-nums ${plus ? "text-up" : "text-down"}`}>
+            {plus ? "+" : "−"}
+            {formatMoney(Math.abs(g.net), currency)}
+          </div>
+        )}
+        <ChevronDown
+          size={16}
+          className={`shrink-0 text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open && (
+        <ul className="fade-in mb-2 ml-3 divide-y divide-dashed divide-line border-l border-line pl-4">
+          {g.items.map((d) => (
+            <DebtRow key={d.id} d={d} currency={currency} hidePerson />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+function DebtRow({
+  d,
+  currency,
+  hidePerson = false,
+}: {
+  d: Debt & { display: number };
+  currency: Currency;
+  hidePerson?: boolean;
+}) {
+  const [, start] = useTransition();
+  const today = new Date().toISOString().slice(0, 10);
+  const mine = d.direction === "owed_to_me";
+  const overdue = !d.settled && d.dueDate && d.dueDate < today;
+  return (
+    <li
+      className={`group flex items-center gap-3 py-3 transition-opacity duration-300 ${
+        d.settled ? "opacity-40" : ""
+      }`}
+    >
+      <button
+        onClick={() => start(() => setDebtSettled(d.id, !d.settled))}
+        aria-label={d.settled ? "Отметить как не возвращённый" : "Отметить как возвращённый"}
+        title={d.settled ? "Вернуть в активные" : "Вернули"}
+        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+          d.settled ? "border-ink bg-ink text-paper" : "border-ink/25 hover:border-ink"
+        }`}
+      >
+        {d.settled && <Check size={14} strokeWidth={3} />}
+      </button>
+      <div className="min-w-0 flex-1">
+        <div className={`truncate font-medium ${d.settled ? "line-through" : ""}`}>
+          {hidePerson ? d.note || (mine ? "Должен мне" : "Я должен") : d.person}
+        </div>
+        <div className="truncate text-xs text-muted">
+          {mine ? "должен мне" : "я должен"}
+          {d.dueDate && (
+            <span className={overdue ? "font-semibold text-down" : ""}>
+              {" · "}
+              {overdue ? "просрочено, " : "до "}
+              {formatDate(d.dueDate)}
+            </span>
+          )}
+          {!hidePerson && d.note && ` · ${d.note}`}
+        </div>
+      </div>
+      <div className="text-right">
+        <div className={`font-semibold tabular-nums ${mine ? "text-up" : "text-down"}`}>
+          {mine ? "+" : "−"}
+          {formatMoney(d.display, currency)}
+        </div>
+        {d.currency !== currency && (
+          <div className="text-[11px] text-muted tabular-nums">
+            {formatMoney(d.amount, d.currency)}
+          </div>
+        )}
+      </div>
+      <DeleteButton label="Удалить долг" onConfirm={() => start(() => deleteDebt(d.id))} />
+    </li>
   );
 }

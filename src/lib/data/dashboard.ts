@@ -26,7 +26,6 @@ export async function getDashboardData(): Promise<DashboardData> {
     taskStore().listByDate(today, tomorrow),
     somedayStore().listFolders(),
   ]);
-  finance.debts = finance.debts.slice(0, 5);
   const tasksToday = tasks.map(({ id, title, urgent, important, done }) => ({
     id,
     title,
