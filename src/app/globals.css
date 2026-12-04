@@ -131,3 +131,202 @@ body {
     animation: none;
   }
 }
+
+/* Лоадеры страницы (идеи с Uiverse.io), перекрашены под стиль сайта. Меняются по очереди. */
+
+/* 1. Квадратики бегут по сетке 3×3 (ZacharyCrespin) */
+.ld-squares {
+  position: relative;
+  width: 51px;
+  height: 51px;
+  transform: rotate(45deg);
+}
+.ld-squares span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 15px;
+  height: 15px;
+  margin: 1px;
+  border-radius: 3px;
+  background: var(--color-ink);
+  animation: ld-square 7s ease-in-out infinite both;
+}
+.ld-squares span:nth-child(2) { animation-delay: -1s; opacity: 0.85; }
+.ld-squares span:nth-child(3) { animation-delay: -2s; opacity: 0.72; }
+.ld-squares span:nth-child(4) { animation-delay: -3s; opacity: 0.6; }
+.ld-squares span:nth-child(5) { animation-delay: -4s; opacity: 0.48; }
+.ld-squares span:nth-child(6) { animation-delay: -5s; opacity: 0.36; }
+.ld-squares span:nth-child(7) { animation-delay: -6s; opacity: 0.24; }
+@keyframes ld-square {
+  0%, 10.5% { left: 0; top: 0; }
+  12.5%, 23% { left: 17px; top: 0; }
+  25%, 35.5% { left: 34px; top: 0; }
+  37.5%, 48% { left: 34px; top: 17px; }
+  50%, 60.5% { left: 17px; top: 17px; }
+  62.5%, 73% { left: 17px; top: 34px; }
+  75%, 85.5% { left: 0; top: 34px; }
+  87.5%, 98% { left: 0; top: 17px; }
+  100% { left: 0; top: 0; }
+}
+
+/* 2. Падающее домино (satyamchaudharydev) */
+.ld-domino {
+  position: relative;
+  width: 120px;
+  height: 60px;
+}
+.ld-domino span {
+  position: absolute;
+  top: 50%;
+  width: 30px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--color-ink);
+  box-shadow: 2px 2px 4px rgb(0 0 0 / 0.18);
+  animation: ld-domino 1s ease infinite;
+}
+.ld-domino span:nth-child(1) { left: 84px; animation-delay: 0.125s; }
+.ld-domino span:nth-child(2) { left: 72px; animation-delay: 0.3s; }
+.ld-domino span:nth-child(3) { left: 60px; animation-delay: 0.425s; }
+.ld-domino span:nth-child(4) { left: 48px; animation-delay: 0.54s; }
+.ld-domino span:nth-child(5) { left: 36px; animation-delay: 0.665s; }
+.ld-domino span:nth-child(6) { left: 24px; animation-delay: 0.79s; }
+.ld-domino span:nth-child(7) { left: 12px; animation-delay: 0.915s; }
+.ld-domino span:nth-child(8) { left: 0; }
+@keyframes ld-domino {
+  50% { opacity: 0.7; }
+  75% { transform: rotate(90deg); }
+  80% { opacity: 1; }
+}
+
+/* 3. Объёмная надпись «Загрузка» (andrew-manzyk) */
+.ld-text {
+  --main-size: 3.6em;
+  --text-color: var(--color-ink);
+  --shadow-color: #b9b8b2;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  font-size: var(--main-size);
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-color);
+  width: min(7.3em, 88vw);
+  height: 1em;
+}
+.ld-text .t {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ld-text .t span {
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation:
+    ld-scroll 2s cubic-bezier(0.1, 0.6, 0.9, 0.4) infinite,
+    ld-shade 2s cubic-bezier(0.1, 0.6, 0.9, 0.4) infinite;
+}
+.ld-text .t:nth-child(1) { clip-path: polygon(0% 0%, 11.11% 0%, 11.11% 100%, 0% 100%); font-size: calc(var(--main-size) / 20); margin-left: -2.1em; opacity: 0.6; }
+.ld-text .t:nth-child(2) { clip-path: polygon(11.11% 0%, 22.22% 0%, 22.22% 100%, 11.11% 100%); font-size: calc(var(--main-size) / 16); margin-left: -0.98em; opacity: 0.7; }
+.ld-text .t:nth-child(3) { clip-path: polygon(22.22% 0%, 33.33% 0%, 33.33% 100%, 22.22% 100%); font-size: calc(var(--main-size) / 13); margin-left: -0.33em; opacity: 0.8; }
+.ld-text .t:nth-child(4) { clip-path: polygon(33.33% 0%, 44.44% 0%, 44.44% 100%, 33.33% 100%); font-size: calc(var(--main-size) / 11); margin-left: -0.05em; opacity: 0.9; }
+.ld-text .t:nth-child(5) { clip-path: polygon(44.44% 0%, 55.55% 0%, 55.55% 100%, 44.44% 100%); font-size: calc(var(--main-size) / 10); margin-left: 0; opacity: 1; }
+.ld-text .t:nth-child(6) { clip-path: polygon(55.55% 0%, 66.66% 0%, 66.66% 100%, 55.55% 100%); font-size: calc(var(--main-size) / 11); margin-left: 0.05em; opacity: 0.9; }
+.ld-text .t:nth-child(7) { clip-path: polygon(66.66% 0%, 77.77% 0%, 77.77% 100%, 66.66% 100%); font-size: calc(var(--main-size) / 13); margin-left: 0.33em; opacity: 0.8; }
+.ld-text .t:nth-child(8) { clip-path: polygon(77.77% 0%, 88.88% 0%, 88.88% 100%, 77.77% 100%); font-size: calc(var(--main-size) / 16); margin-left: 0.98em; opacity: 0.7; }
+.ld-text .t:nth-child(9) { clip-path: polygon(88.88% 0%, 100% 0%, 100% 100%, 88.88% 100%); font-size: calc(var(--main-size) / 20); margin-left: 2.1em; opacity: 0.6; }
+.ld-text .t:nth-child(1) span { background-image: linear-gradient(to right, var(--text-color) 4%, var(--shadow-color) 7%); }
+.ld-text .t:nth-child(2) span { background-image: linear-gradient(to right, var(--text-color) 9%, var(--shadow-color) 13%); }
+.ld-text .t:nth-child(3) span { background-image: linear-gradient(to right, var(--text-color) 15%, var(--shadow-color) 18%); }
+.ld-text .t:nth-child(4) span { background-image: linear-gradient(to right, var(--text-color) 20%, var(--shadow-color) 23%); }
+.ld-text .t:nth-child(5) span { background-image: linear-gradient(var(--text-color), var(--text-color)); }
+.ld-text .t:nth-child(6) span { background-image: linear-gradient(to right, var(--shadow-color) 29%, var(--text-color) 32%); }
+.ld-text .t:nth-child(7) span { background-image: linear-gradient(to right, var(--shadow-color) 34%, var(--text-color) 37%); }
+.ld-text .t:nth-child(8) span { background-image: linear-gradient(to right, var(--shadow-color) 39%, var(--text-color) 42%); }
+.ld-text .t:nth-child(9) span { background-image: linear-gradient(to right, var(--shadow-color) 45%, var(--text-color) 48%); }
+.ld-text .line {
+  position: relative;
+  overflow: hidden;
+  height: 0.05em;
+  width: calc(var(--main-size) / 2);
+  margin-top: 0.9em;
+  border-radius: 0.05em;
+}
+.ld-text .line::before,
+.ld-text .line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--text-color);
+  border-radius: 0.05em;
+}
+.ld-text .line::before { opacity: 0.2; }
+.ld-text .line::after { animation: ld-wobble 2s cubic-bezier(0.5, 0.8, 0.5, 0.2) infinite; }
+@keyframes ld-wobble {
+  0%, 100% { transform: translateX(-90%); }
+  50% { transform: translateX(90%); }
+}
+@keyframes ld-scroll {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+@keyframes ld-shade {
+  0% { background-position: -98% 0; }
+  100% { background-position: 102% 0; }
+}
+
+/* 4. Цифровая матрица (PriyanshuGupta28) */
+.ld-matrix {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 10px;
+  width: 84px;
+  perspective: 800px;
+  font: 600 20px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--color-ink);
+  text-align: center;
+}
+.ld-matrix span {
+  opacity: 0;
+  animation: ld-fall 2s infinite, ld-flicker 0.5s infinite;
+}
+.ld-matrix span:nth-child(1) { animation-delay: 0.1s; }
+.ld-matrix span:nth-child(2) { animation-delay: 0.3s; }
+.ld-matrix span:nth-child(3) { animation-delay: 0.5s; }
+.ld-matrix span:nth-child(4) { animation-delay: 0.7s; }
+.ld-matrix span:nth-child(5) { animation-delay: 0.9s; }
+.ld-matrix span:nth-child(6) { animation-delay: 1.1s; }
+.ld-matrix span:nth-child(7) { animation-delay: 1.3s; }
+.ld-matrix span:nth-child(8) { animation-delay: 1.5s; }
+.ld-matrix span:nth-child(9) { animation-delay: 1.7s; }
+.ld-matrix::after {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  background: radial-gradient(circle, rgb(20 20 20 / 0.07) 0%, transparent 70%);
+  animation: ld-pulse 2s infinite;
+  pointer-events: none;
+}
+@keyframes ld-fall {
+  0% { transform: translateY(-30px) rotateX(90deg); opacity: 0; }
+  20%, 80% { transform: translateY(0) rotateX(0deg); opacity: 0.85; }
+  100% { transform: translateY(30px) rotateX(-90deg); opacity: 0; }
+}
+@keyframes ld-flicker {
+  0%, 19%, 21%, 100% { filter: none; }
+  20% { filter: opacity(0.25); }
+}
+@keyframes ld-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}

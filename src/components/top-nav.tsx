@@ -5,9 +5,18 @@ import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 import type { AppUser } from "@/lib/auth";
 import { NAV } from "./nav";
+import { useNavPending } from "./nav-pending";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+/** Активная вкладка: та, на которую уже нажали, даже если страница ещё грузится. */
+function useActive() {
+  const pathname = usePathname();
+  const { pendingHref, start } = useNavPending();
+  const current = pendingHref ?? pathname;
+  return { active: (href: string) => isActive(current, href), start };
 }
 
 function initials(name: string) {
@@ -20,11 +29,11 @@ function initials(name: string) {
 }
 
 export function TopNav({ user, demo }: { user: AppUser; demo: boolean }) {
-  const pathname = usePathname();
+  const { active: isOn, start } = useActive();
 
   return (
     <header className="flex items-center justify-between gap-4">
-      <Link href="/" className="flex items-center gap-3">
+      <Link href="/" onClick={(e) => start("/", e)} className="flex items-center gap-3">
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-ink text-lg font-extrabold text-paper">
           L
         </div>
@@ -36,12 +45,13 @@ export function TopNav({ user, demo }: { user: AppUser; demo: boolean }) {
 
       <nav className="hidden items-center gap-1 rounded-full bg-paper p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] md:flex">
         {NAV.map(({ href, label }) => {
-          const active = isActive(pathname, href);
+          const active = isOn(href);
           return (
             <Link
               key={href}
               href={href}
-              className={`rounded-full px-5 py-2 text-sm font-medium transition-colors duration-300 ${
+              onClick={(e) => start(href, e)}
+              className={`rounded-full px-5 py-2 text-sm font-medium transition-colors duration-150 ${
                 active ? "bg-ink text-paper" : "text-ink hover:bg-stone/50"
               }`}
             >
@@ -85,16 +95,17 @@ export function TopNav({ user, demo }: { user: AppUser; demo: boolean }) {
 }
 
 export function BottomNav() {
-  const pathname = usePathname();
+  const { active: isOn, start } = useActive();
 
   return (
     <nav className="fixed inset-x-3 bottom-3 z-20 flex justify-around rounded-full bg-ink p-1.5 shadow-xl md:hidden">
       {NAV.map(({ href, label, icon: Icon }) => {
-        const active = isActive(pathname, href);
+        const active = isOn(href);
         return (
           <Link
             key={href}
             href={href}
+            onClick={(e) => start(href, e)}
             className={`flex flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-medium transition-colors ${
               active ? "bg-paper text-ink" : "text-paper/60"
             }`}
