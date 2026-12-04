@@ -29,6 +29,7 @@ type DebtRow = {
   person: string;
   amount: number;
   currency: Debt["currency"];
+  opened_on: string;
   due_date: string | null;
   note: string | null;
   settled: boolean;
@@ -96,7 +97,7 @@ export function supabaseStore(): FinanceStore {
     async listDebts(includeSettled = false) {
       let q = (await db)
         .from("debts")
-        .select("id, direction, person, amount, currency, due_date, note, settled")
+        .select("id, direction, person, amount, currency, opened_on, due_date, note, settled")
         .order("settled")
         .order("due_date", { ascending: true, nullsFirst: false });
       if (!includeSettled) q = q.eq("settled", false);
@@ -107,6 +108,7 @@ export function supabaseStore(): FinanceStore {
         person: d.person,
         amount: Number(d.amount),
         currency: d.currency,
+        openedOn: d.opened_on,
         dueDate: d.due_date,
         note: d.note,
         settled: d.settled,
@@ -179,6 +181,7 @@ export function supabaseStore(): FinanceStore {
           person: d.person,
           amount: d.amount,
           currency: d.currency,
+          opened_on: d.openedOn,
           due_date: d.dueDate,
           note: d.note,
         }),
@@ -194,6 +197,7 @@ export function supabaseStore(): FinanceStore {
             person: d.person,
             amount: d.amount,
             currency: d.currency,
+            opened_on: d.openedOn,
             due_date: d.dueDate,
             note: d.note,
           })
