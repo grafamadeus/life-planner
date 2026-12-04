@@ -26,7 +26,7 @@ export type FinanceOverview = {
   expense: number;
   prevIncome: number;
   prevExpense: number;
-  /** Все доходы минус все расходы за всё время */
+  /** Накопленный остаток: все доходы минус все расходы по конец выбранного месяца */
   totalBalance: number;
   byCategory: CategorySlice[];
   monthly: MonthPoint[];
@@ -71,7 +71,7 @@ export async function getFinanceOverview(
     store.listTransactions(from, to),
     store.listDebts(opts.includeSettledDebts),
     store.listCategories(),
-    store.listAllAmounts(),
+    store.listAllAmounts(monthEnd),
   ]);
   const totalBalance = amounts.reduce(
     (s, t) => s + (t.kind === "income" ? 1 : -1) * fx(t.amount, t.currency),

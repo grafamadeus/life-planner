@@ -165,8 +165,8 @@ export function demoStore(): FinanceStore {
         .sort((a, b) => b.occurredOn.localeCompare(a.occurredOn) || b.id.localeCompare(a.id, undefined, { numeric: true }))
         .map(enrich);
     },
-    async listAllAmounts() {
-      return s.tx.map(({ kind, amount, currency }) => ({ kind, amount, currency }));
+    async listAllAmounts(before: string) {
+      return s.tx.filter((t) => t.occurredOn < before).map(({ kind, amount, currency }) => ({ kind, amount, currency }));
     },
     async listDebts(includeSettled = false) {
       return s.debts
