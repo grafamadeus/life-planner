@@ -104,6 +104,9 @@ function seed(): State {
     toISODate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n));
   s.debts.push(
     { id: id(s), direction: "owed_to_me", person: "Эрлан", amount: 5000, currency: "KGS", dueDate: inDays(2), note: null, settled: false },
+    { id: id(s), direction: "owed_to_me", person: "Аяна", amount: 10000, currency: "KGS", dueDate: inDays(9), note: "За билеты", settled: false },
+    { id: id(s), direction: "owed_to_me", person: "Аяна", amount: 5000, currency: "KGS", dueDate: inDays(4), note: "Такси и ужин", settled: false },
+    { id: id(s), direction: "owed_to_me", person: "Аяна", amount: 3000, currency: "KGS", dueDate: null, note: "Подарок Эрлану", settled: false },
     { id: id(s), direction: "i_owe", person: "Кредитная карта", amount: 250, currency: "USD", dueDate: inDays(6), note: "Минимальный платёж", settled: false },
     { id: id(s), direction: "i_owe", person: "Айгерим", amount: 1500, currency: "KGS", dueDate: inDays(12), note: null, settled: false },
     { id: id(s), direction: "owed_to_me", person: "Бакыт", amount: 3000, currency: "KGS", dueDate: inDays(-20), note: null, settled: true },
