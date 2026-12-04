@@ -277,6 +277,7 @@ function DebtRow({
         </div>
         <div className="truncate text-xs text-muted">
           {mine ? "должен мне" : "я должен"}
+          {` · с ${formatDate(d.openedOn)}`}
           {d.dueDate && (
             <span className={overdue ? "font-semibold text-down" : ""}>
               {" · "}

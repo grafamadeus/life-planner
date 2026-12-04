@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { useCloseModal } from "@/components/modal";
 import { Segmented } from "@/components/segmented";
 import type { Debt } from "@/lib/data/types";
-import type { Currency } from "@/lib/format";
+import { toISODate, type Currency } from "@/lib/format";
 import { addDebt, type FormState } from "./actions";
 
 /** Новый долг или правка существующего (initial). */
@@ -72,13 +72,24 @@ export function DebtForm({
         />
       </div>
 
-      <label className="block">
-        <span className="mb-1.5 block text-sm font-medium">Вернуть до</span>
-        <input type="date" name="dueDate" defaultValue={initial?.dueDate ?? ""} className="field" />
-        <span className="mt-1.5 block text-xs text-muted">
-          Дата появится в календаре задач.
-        </span>
-      </label>
+      <div className="grid grid-cols-2 gap-2">
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium">
+            {direction === "owed_to_me" ? "Дал в долг" : "Взял в долг"}
+          </span>
+          <input
+            type="date"
+            name="openedOn"
+            defaultValue={initial?.openedOn ?? toISODate(new Date())}
+            className="field"
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium">Вернуть до</span>
+          <input type="date" name="dueDate" defaultValue={initial?.dueDate ?? ""} className="field" />
+        </label>
+      </div>
+      <p className="-mt-2 text-xs text-muted">Срок возврата появится в календаре задач.</p>
 
       <input name="note" defaultValue={initial?.note ?? ""} placeholder="Заметка" className="field" />
 
