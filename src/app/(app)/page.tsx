@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "@/components/nav-pending";
 import { Check } from "lucide-react";
 import { Card, CardTitle, Delta, pctChange } from "@/components/card";
 import { Stat } from "@/components/stat";
@@ -122,9 +122,9 @@ export default async function DashboardPage() {
               </ul>
             </>
           )}
-          <Link href="/tasks" className="link-u mt-6 text-sm font-medium">
+          <PendingLink href="/tasks" mode="page" className="link-u mt-6 text-sm font-medium">
             Открыть календарь
-          </Link>
+          </PendingLink>
         </Card>
 
         <Card index={6} className="flex flex-col">
