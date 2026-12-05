@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
+import { connection } from "next/server";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -12,7 +13,10 @@ export const metadata: Metadata = {
   description: "Финансы, задачи и планы «Когда-нибудь» в одном месте",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Каждая страница рендерится на запрос: так Next.js ставит nonce из политики безопасности
+  // (см. src/proxy.ts) на свои скрипты, иначе статические страницы не запустятся.
+  await connection();
   return (
     <html lang="ru" className={`${manrope.variable} h-full antialiased`}>
       <body className="min-h-full">{children}</body>
