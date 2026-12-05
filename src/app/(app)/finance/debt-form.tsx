@@ -6,6 +6,7 @@ import { Segmented } from "@/components/segmented";
 import type { Category, Debt } from "@/lib/data/types";
 import { toISODate, type Currency } from "@/lib/format";
 import { addDebt, type FormState } from "./actions";
+import { DateField } from "@/components/date-field";
 
 /** Новый долг или правка существующего (initial). */
 export function DebtForm({
@@ -127,21 +128,26 @@ export function DebtForm({
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <label className="block">
+        <div>
           <span className="mb-1.5 block text-sm font-medium">
             {noCash ? (mine ? "Должны с" : "Должен с") : mine ? "Дал в долг" : "Взял в долг"}
           </span>
-          <input
-            type="date"
+          <DateField
             name="openedOn"
             defaultValue={initial?.openedOn ?? toISODate(new Date())}
-            className="field"
+            ariaLabel="Дата взятия"
           />
-        </label>
-        <label className="block">
+        </div>
+        <div>
           <span className="mb-1.5 block text-sm font-medium">Вернуть до</span>
-          <input type="date" name="dueDate" defaultValue={initial?.dueDate ?? ""} className="field" />
-        </label>
+          <DateField
+            name="dueDate"
+            defaultValue={initial?.dueDate}
+            placeholder="Не указано"
+            clearable
+            ariaLabel="Вернуть до"
+          />
+        </div>
       </div>
       <p className="-mt-2 text-xs text-muted">
         Дата взятия определяет месяц в доходах и расходах. Срок возврата появится в календаре задач.

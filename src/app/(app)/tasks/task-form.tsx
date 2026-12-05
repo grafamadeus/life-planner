@@ -6,6 +6,7 @@ import { useCloseModal } from "@/components/modal";
 import type { Task, TaskCategory } from "@/lib/data/types";
 import { QUADRANTS, quadrantOf, type QuadrantKey } from "@/lib/quadrants";
 import { deleteTask, saveTask, type TaskFormState } from "./actions";
+import { DateField } from "@/components/date-field";
 
 /** Создание и редактирование задачи. */
 export function TaskForm({
@@ -54,15 +55,16 @@ export function TaskForm({
         className="field resize-none"
       />
 
-      <label className="block">
+      <div>
         <span className="mb-1.5 block text-sm font-medium">Дата</span>
-        <input
-          type="date"
+        <DateField
           name="dueDate"
-          defaultValue={task ? (task.dueDate ?? "") : (defaultDate ?? "")}
-          className="field"
+          defaultValue={task ? task.dueDate : defaultDate}
+          placeholder="Без даты"
+          clearable
+          ariaLabel="Дата"
         />
-      </label>
+      </div>
 
       <div>
         <span className="mb-1.5 block text-sm font-medium">Категория</span>

@@ -330,3 +330,130 @@ body {
   0%, 100% { opacity: 0.4; }
   50% { opacity: 1; }
 }
+
+/* Календарь (react-day-picker) в стиле сайта: монохром, круглые дни */
+.lp-cal {
+  --cell: 40px;
+  font-size: 14px;
+  user-select: none;
+}
+.lp-cal .rdp-months {
+  position: relative;
+}
+.lp-cal .rdp-month_caption {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  padding: 0 6px;
+}
+.lp-cal .rdp-caption_label {
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.lp-cal .rdp-nav {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  gap: 4px;
+  z-index: 1;
+}
+.lp-cal .rdp-button_previous,
+.lp-cal .rdp-button_next {
+  display: flex;
+  height: 40px;
+  width: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  transition: background 0.15s;
+}
+.lp-cal .rdp-button_previous:hover,
+.lp-cal .rdp-button_next:hover {
+  background: var(--color-canvas);
+}
+.lp-cal .rdp-chevron {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.lp-cal .rdp-month_grid {
+  width: 100%;
+  border-collapse: collapse;
+}
+.lp-cal .rdp-weekday {
+  height: 32px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-muted);
+  text-transform: lowercase;
+}
+.lp-cal .rdp-day {
+  height: var(--cell);
+  padding: 1px;
+  text-align: center;
+}
+.lp-cal .rdp-day_button {
+  height: calc(var(--cell) - 2px);
+  width: calc(var(--cell) - 2px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s, color 0.15s;
+}
+.lp-cal .rdp-day_button:hover {
+  background: var(--color-canvas);
+}
+.lp-cal .rdp-day_button:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 1px;
+}
+.lp-cal .rdp-outside .rdp-day_button {
+  color: var(--color-muted);
+  opacity: 0.55;
+}
+.lp-cal .rdp-today .rdp-day_button {
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+}
+.lp-cal .rdp-selected .rdp-day_button,
+.lp-cal .rdp-selected .rdp-day_button:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-weight: 600;
+  opacity: 1;
+}
+@media (max-width: 639px) {
+  .lp-cal {
+    --cell: min(48px, calc((100vw - 32px) / 7));
+    font-size: 15px;
+  }
+}
+
+/* Текст публичных страниц (политика, условия) */
+.legal h1 {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.legal h2 {
+  margin-top: 1.75em;
+  font-size: 17px;
+  font-weight: 600;
+}
+.legal p,
+.legal ul {
+  margin-top: 0.75em;
+}
+.legal ul {
+  list-style: disc;
+  padding-left: 1.25em;
+}
+.legal li + li {
+  margin-top: 0.4em;
+}

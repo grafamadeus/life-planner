@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/auth"];
+const PUBLIC_PATHS = ["/login", "/auth", "/privacy", "/terms"];
 
 export async function proxy(request: NextRequest) {
   if (process.env.NEXT_PUBLIC_DEMO === "1") return NextResponse.next();
