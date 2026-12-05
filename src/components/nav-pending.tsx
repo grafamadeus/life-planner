@@ -88,17 +88,24 @@ export function PageArea({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Ссылка внутри раздела (соседний месяц): заранее подгружает страницу целиком,
- * а по клику сразу накрывает текущую слоем с лоадером.
+ * Ссылка с мгновенным откликом. Внутри раздела (соседний месяц) заранее подгружает
+ * страницу целиком и по клику накрывает текущую слоем с лоадером. В другой раздел
+ * (mode="page") ведёт себя как меню: вкладка сразу активна, вместо страницы лоадер.
  */
 export function PendingLink({
   href,
   children,
+  mode = "overlay",
   ...rest
-}: { href: string; children: React.ReactNode } & Omit<React.ComponentProps<typeof Link>, "href" | "onClick">) {
+}: {
+  href: string;
+  children: React.ReactNode;
+  /** "page" — переход в другой раздел (как по меню), "overlay" — внутри раздела */
+  mode?: Mode;
+} & Omit<React.ComponentProps<typeof Link>, "href" | "onClick">) {
   const { start } = useNavPending();
   return (
-    <Link href={href} prefetch onClick={(e) => start(href, e, "overlay")} {...rest}>
+    <Link href={href} prefetch={mode === "overlay" ? true : undefined} onClick={(e) => start(href, e, mode)} {...rest}>
       {children}
     </Link>
   );

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PendingLink } from "./nav-pending";
 import { Card, type Tone } from "./card";
 
 export function Stat({
@@ -50,9 +50,9 @@ export function Stat({
           className={`mt-5 border-t border-dashed pt-3 text-sm ${dark ? "border-paper/20" : "border-ink/15"}`}
         >
           {href ? (
-            <Link href={href} className="link-u font-medium">
+            <PendingLink href={href} mode="page" className="link-u font-medium">
               {link}
-            </Link>
+            </PendingLink>
           ) : (
             link
           )}
