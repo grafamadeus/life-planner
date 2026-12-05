@@ -3,8 +3,32 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC_PATHS = ["/login", "/auth", "/privacy", "/terms"];
 
+/*
+ * Политика безопасности: на странице выполняются только скрипты самого сайта
+ * (с одноразовым nonce, Next.js подставляет его сам). Заодно она не даёт Netlify
+ * встроить плашку «Powered by Netlify», которая закрывала нижнее меню на телефоне.
+ */
+function withCsp(request: NextRequest) {
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const dev = process.env.NODE_ENV === "development";
+  const csp = [
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+  ].join("; ");
+  request.headers.set("x-nonce", nonce);
+  request.headers.set("content-security-policy", csp);
+  return csp;
+}
+
+function finish<T extends NextResponse>(response: T, csp: string) {
+  response.headers.set("content-security-policy", csp);
+  return response;
+}
+
 export async function proxy(request: NextRequest) {
-  if (process.env.NEXT_PUBLIC_DEMO === "1") return NextResponse.next();
+  const csp = withCsp(request);
+  if (process.env.NEXT_PUBLIC_DEMO === "1") return finish(NextResponse.next({ request }), csp);
 
   let response = NextResponse.next({ request });
 
@@ -38,10 +62,10 @@ export async function proxy(request: NextRequest) {
   if (!data?.claims && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    return NextResponse.redirect(url);
+    return finish(NextResponse.redirect(url), csp);
   }
 
-  return response;
+  return finish(response, csp);
 }
 
 export const config = {
