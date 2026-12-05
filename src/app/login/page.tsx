@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { GoogleButton } from "./google-button";
 import { Logo } from "@/components/logo";
 
@@ -27,6 +28,17 @@ export default async function LoginPage({
           </p>
         )}
         <GoogleButton />
+        <p className="mt-6 text-center text-xs text-muted">
+          Входя, вы соглашаетесь с{" "}
+          <Link href="/terms" className="link-u">
+            условиями
+          </Link>{" "}
+          и{" "}
+          <Link href="/privacy" className="link-u">
+            политикой конфиденциальности
+          </Link>
+          .
+        </p>
       </div>
     </main>
   );

@@ -7,6 +7,7 @@ import { Segmented } from "@/components/segmented";
 import type { Category, Kind, Transaction } from "@/lib/data/types";
 import { toISODate, type Currency } from "@/lib/format";
 import { addTransaction, type FormState } from "./actions";
+import { DateField } from "@/components/date-field";
 
 /**
  * Новая операция или правка существующей (initial). Выбирается только
@@ -146,11 +147,10 @@ export function TransactionForm({
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <input
-          type="date"
+        <DateField
           name="occurredOn"
           defaultValue={initial?.occurredOn ?? toISODate(new Date())}
-          className="field"
+          ariaLabel="Дата операции"
         />
         <input name="note" defaultValue={initial?.note ?? ""} placeholder="Заметка" className="field" />
       </div>
