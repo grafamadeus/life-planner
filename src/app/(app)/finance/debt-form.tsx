@@ -4,7 +4,8 @@ import { useActionState, useEffect, useState } from "react";
 import { useCloseModal } from "@/components/modal";
 import { Segmented } from "@/components/segmented";
 import type { Category, Debt } from "@/lib/data/types";
-import { toISODate, type Currency } from "@/lib/format";
+import { type Currency } from "@/lib/format";
+import { useToday } from "@/components/time-zone";
 import { addDebt, type FormState } from "./actions";
 import { DateField } from "@/components/date-field";
 
@@ -18,6 +19,7 @@ export function DebtForm({
   initial?: Debt;
   categories: Category[];
 }) {
+  const today = useToday();
   const close = useCloseModal();
   const [state, action, pending] = useActionState<FormState, FormData>(addDebt, {
     ok: false,
@@ -134,7 +136,7 @@ export function DebtForm({
           </span>
           <DateField
             name="openedOn"
-            defaultValue={initial?.openedOn ?? toISODate(new Date())}
+            defaultValue={initial?.openedOn ?? today}
             ariaLabel="Дата взятия"
           />
         </div>

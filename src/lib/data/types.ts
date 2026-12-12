@@ -76,7 +76,8 @@ export interface FinanceStore {
 
   addDebt(d: NewDebt): Promise<void>;
   updateDebt(id: string, d: NewDebt): Promise<void>;
-  setDebtSettled(id: string, settled: boolean): Promise<void>;
+  /** `today` — сегодняшняя дата пользователя: ею датируется операция возврата. */
+  setDebtSettled(id: string, settled: boolean, today: string): Promise<void>;
   deleteDebt(id: string): Promise<void>;
 }
 

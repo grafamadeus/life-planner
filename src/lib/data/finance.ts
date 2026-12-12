@@ -5,6 +5,7 @@ import {
   type Currency,
 } from "@/lib/currency";
 import { MONTHS_SHORT, toISODate } from "@/lib/format";
+import { userNow } from "@/lib/timezone-server";
 import { financeStore } from "./store";
 import type { Category, Debt, Transaction } from "./types";
 
@@ -39,9 +40,8 @@ export type FinanceOverview = {
 };
 
 /** Парсит "2026-12" из адреса; по умолчанию текущий месяц. */
-export function parseMonth(value: string | undefined | null) {
+export function parseMonth(value: string | undefined | null, now: Date) {
   const m = value?.match(/^(\d{4})-(\d{2})$/);
-  const now = new Date();
   return m
     ? new Date(Number(m[1]), Number(m[2]) - 1, 1)
     : new Date(now.getFullYear(), now.getMonth(), 1);
@@ -68,7 +68,7 @@ export async function getFinanceOverview(
   const yearEnd = toISODate(new Date(y + 1, 0, 1));
   const from = prevStart < yearStart ? prevStart : yearStart;
   const to = monthEnd > yearEnd ? monthEnd : yearEnd;
-  const now = new Date();
+  const now = await userNow();
   const nowEnd = toISODate(new Date(now.getFullYear(), now.getMonth() + 1, 1));
 
   const [all, debts, categories, amounts] = await Promise.all([

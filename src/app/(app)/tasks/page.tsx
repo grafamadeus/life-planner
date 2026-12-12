@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/page-header";
 import { convert, getDisplayCurrency, getKgsPerUsd } from "@/lib/currency";
 import { financeStore, taskStore } from "@/lib/data/store";
 import { monthName, toISODate } from "@/lib/format";
+import { userNow } from "@/lib/timezone-server";
 import { TasksBoard } from "./board";
 
 export const metadata = { title: "Задачи · Life Planner" };
@@ -14,7 +15,7 @@ function monthParam(d: Date) {
 
 export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
   const { month } = await searchParams;
-  const now = new Date();
+  const now = await userNow();
   const today = toISODate(now);
   const match = typeof month === "string" ? month.match(/^(\d{4})-(\d{2})$/) : null;
   const monthDate = match

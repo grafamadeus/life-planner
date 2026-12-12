@@ -1,4 +1,5 @@
 import { toISODate } from "@/lib/format";
+import { userNow } from "@/lib/timezone-server";
 import { getFinanceOverview, type FinanceOverview } from "./finance";
 import { somedayStore, taskStore } from "./store";
 
@@ -19,10 +20,11 @@ export type DashboardData = FinanceOverview & {
 };
 
 export async function getDashboardData(): Promise<DashboardData> {
-  const today = toISODate(new Date());
-  const tomorrow = toISODate(new Date(Date.now() + 86_400_000));
+  const now = await userNow();
+  const today = toISODate(now);
+  const tomorrow = toISODate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
   const [finance, tasks, folders] = await Promise.all([
-    getFinanceOverview(new Date()),
+    getFinanceOverview(now),
     taskStore().listByDate(today, tomorrow),
     somedayStore().listFolders(),
   ]);

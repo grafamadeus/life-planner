@@ -236,11 +236,14 @@ export function demoStore(): FinanceStore {
         if (t.debtEvent === "settle") t.subcategoryId = x.settleSubcategoryId;
       }
     },
-    async setDebtSettled(did, settled) {
+    async setDebtSettled(did, settled, today) {
       const d = s.debts.find((x) => x.id === did);
       if (!d || d.settled === settled) return;
       d.settled = settled;
-      if (settled) debtTx(did, d, "settle");
+      if (settled) {
+        debtTx(did, d, "settle");
+        s.tx[s.tx.length - 1].occurredOn = today;
+      }
       else s.tx = s.tx.filter((t) => !(t.debtId === did && t.debtEvent === "settle"));
     },
     async deleteDebt(did) {

@@ -4,6 +4,7 @@ import { Check, ChevronDown, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useCategoryFilter } from "@/components/category-filter";
 import { Modal } from "@/components/modal";
+import { useToday } from "@/components/time-zone";
 import type { Category, Debt, Transaction } from "@/lib/data/types";
 import { formatDate, formatMoney, type Currency } from "@/lib/format";
 import { debtsWord, groupDebts, type DebtGroup } from "@/lib/debts";
@@ -232,7 +233,7 @@ function DebtGroupRow({
   onEdit: (d: Debt) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = useToday();
   const overdue = g.nextDue && g.nextDue < today;
   const plus = g.net >= 0;
   return (
@@ -292,7 +293,7 @@ function DebtRow({
   hidePerson?: boolean;
 }) {
   const [, start] = useTransition();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = useToday();
   const mine = d.direction === "owed_to_me";
   const overdue = !d.settled && d.dueDate && d.dueDate < today;
   return (

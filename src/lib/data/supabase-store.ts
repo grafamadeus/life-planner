@@ -233,8 +233,25 @@ export function supabaseStore(): FinanceStore {
       );
     },
 
-    async setDebtSettled(id, settled) {
-      check(await (await db).from("debts").update({ settled }).eq("id", id));
+    async setDebtSettled(id, settled, today) {
+      const client = await db;
+      const res = await client
+        .from("debts")
+        .update({ settled })
+        .eq("id", id)
+        .eq("settled", !settled)
+        .select("id");
+      check(res);
+      // Триггер в базе датирует возврат по Бишкеку; ставим дату по часовому поясу пользователя.
+      if (settled && res.data?.length) {
+        check(
+          await client
+            .from("transactions")
+            .update({ occurred_on: today })
+            .eq("debt_id", id)
+            .eq("debt_event", "settle"),
+        );
+      }
     },
 
     async deleteDebt(id) {

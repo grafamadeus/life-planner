@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/page-header";
 import { Stat } from "@/components/stat";
 import { getFinanceOverview, parseMonth } from "@/lib/data/finance";
 import { formatMoney, monthName } from "@/lib/format";
+import { userNow } from "@/lib/timezone-server";
 import { CategoryManager } from "./category-manager";
 import { DebtForm } from "./debt-form";
 import { DebtList, TransactionList } from "./lists";
@@ -24,13 +25,13 @@ function monthParam(d: Date) {
 
 export default async function FinancePage({ searchParams }: PageProps<"/finance">) {
   const { month } = await searchParams;
-  const monthDate = parseMonth(typeof month === "string" ? month : null);
+  const now = await userNow();
+  const monthDate = parseMonth(typeof month === "string" ? month : null, now);
   const data = await getFinanceOverview(monthDate, { includeSettledDebts: true });
   const { currency } = data;
 
   const prev = new Date(monthDate.getFullYear(), monthDate.getMonth() - 1, 1);
   const next = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1);
-  const now = new Date();
   const isCurrent =
     monthDate.getFullYear() === now.getFullYear() && monthDate.getMonth() === now.getMonth();
 
