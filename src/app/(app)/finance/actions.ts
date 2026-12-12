@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { getFinanceOverview } from "@/lib/data/finance";
 import { financeStore } from "@/lib/data/store";
 import type { Kind, NewDebt } from "@/lib/data/types";
-import { toISODate, type Currency } from "@/lib/format";
+import { type Currency } from "@/lib/format";
+import { userNow, userToday } from "@/lib/timezone-server";
 
 export type FormState = { ok: boolean; error?: string; at?: number };
 
@@ -133,7 +134,7 @@ export async function addDebt(
     person,
     amount: value,
     currency: currency(fd),
-    openedOn: date(fd, "openedOn") ?? toISODate(new Date()),
+    openedOn: date(fd, "openedOn") ?? (await userToday()),
     dueDate: date(fd, "dueDate"),
     note: str(fd, "note") || null,
     noCash,
@@ -144,7 +145,7 @@ export async function addDebt(
 }
 
 export async function setDebtSettled(id: string, settled: boolean) {
-  await financeStore().setDebtSettled(id, settled);
+  await financeStore().setDebtSettled(id, settled, await userToday());
   revalidatePath("/", "layout");
 }
 
@@ -180,7 +181,7 @@ export async function reconcileBalance(
   if (!raw || !isFinite(actual)) return fail("Введите сумму, которая сейчас на счету");
 
   try {
-    const { balanceNow, currency: cur } = await getFinanceOverview(new Date());
+    const { balanceNow, currency: cur } = await getFinanceOverview(await userNow());
     const diff = Math.round((actual - balanceNow) * 100) / 100;
     if (Math.abs(diff) < 0.01) return fail("Остаток уже совпадает, корректировка не нужна");
     const kind: Kind = diff > 0 ? "income" : "expense";
@@ -189,7 +190,7 @@ export async function reconcileBalance(
       amount: Math.abs(diff),
       currency: cur,
       subcategoryId: await adjustmentSubcategory(kind),
-      occurredOn: toISODate(new Date()),
+      occurredOn: await userToday(),
       note: "Сверка с реальным остатком",
     });
     return done();

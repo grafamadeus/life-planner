@@ -5,7 +5,8 @@ import { useActionState, useEffect, useMemo, useState } from "react";
 import { useCloseModal } from "@/components/modal";
 import { Segmented } from "@/components/segmented";
 import type { Category, Kind, Transaction } from "@/lib/data/types";
-import { toISODate, type Currency } from "@/lib/format";
+import { type Currency } from "@/lib/format";
+import { useToday } from "@/components/time-zone";
 import { addTransaction, type FormState } from "./actions";
 import { DateField } from "@/components/date-field";
 
@@ -22,6 +23,7 @@ export function TransactionForm({
   defaultCurrency: Currency;
   initial?: Transaction;
 }) {
+  const today = useToday();
   const close = useCloseModal();
   const [state, action, pending] = useActionState<FormState, FormData>(
     addTransaction,
@@ -149,7 +151,7 @@ export function TransactionForm({
       <div className="grid grid-cols-2 gap-2">
         <DateField
           name="occurredOn"
-          defaultValue={initial?.occurredOn ?? toISODate(new Date())}
+          defaultValue={initial?.occurredOn ?? today}
           ariaLabel="Дата операции"
         />
         <input name="note" defaultValue={initial?.note ?? ""} placeholder="Заметка" className="field" />

@@ -1,6 +1,7 @@
 import { CalendarDays } from "lucide-react";
 import { getDisplayCurrency } from "@/lib/currency";
 import { monthName } from "@/lib/format";
+import { userNow } from "@/lib/timezone-server";
 import { CurrencySwitch } from "./currency-switch";
 
 /** Крупный заголовок страницы и строка с переключателем валюты. */
@@ -28,7 +29,7 @@ export async function PageHeader({
         {center ?? (
           <span className="flex items-center gap-2 text-sm text-muted">
             <CalendarDays size={15} />
-            {monthName()}, с начала месяца
+            {monthName(await userNow())}, с начала месяца
           </span>
         )}
         <div className="flex items-center gap-2">{actions}</div>

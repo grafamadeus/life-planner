@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { taskStore } from "@/lib/data/store";
 import type { TaskInput } from "@/lib/data/types";
+import { userToday } from "@/lib/timezone-server";
 
 export type TaskFormState = { ok: boolean; error?: string; at?: number };
 
@@ -24,11 +25,6 @@ function parse(fd: FormData): TaskInput | string {
     urgent: quadrant.startsWith("urgent"),
     important: quadrant.endsWith("-important"),
   };
-}
-
-/** Сегодняшняя дата по Бишкеку: новая задача без даты получает её. */
-function todayInBishkek() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bishkek" }).format(new Date());
 }
 
 async function run(fn: () => Promise<unknown>): Promise<TaskFormState> {
@@ -60,7 +56,7 @@ export async function saveTask(
       input.categoryId = cats.find((c) => c.name === newCategory)?.id ?? null;
     }
     if (id) await store.update(id, input);
-    else await store.add({ ...input, dueDate: input.dueDate ?? todayInBishkek() });
+    else await store.add({ ...input, dueDate: input.dueDate ?? (await userToday()) });
   });
 }
 
