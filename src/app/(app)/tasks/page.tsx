@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { convert, getDisplayCurrency, getKgsPerUsd } from "@/lib/currency";
 import { financeStore, taskStore } from "@/lib/data/store";
-import { monthName, toISODate } from "@/lib/format";
+import { addDays, monthName, toISODate } from "@/lib/format";
 import { userNow } from "@/lib/timezone-server";
 import { TasksBoard } from "./board";
 
@@ -14,20 +14,29 @@ function monthParam(d: Date) {
 }
 
 export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
-  const { month } = await searchParams;
+  const { month, day } = await searchParams;
   const now = await userNow();
   const today = toISODate(now);
-  const match = typeof month === "string" ? month.match(/^(\d{4})-(\d{2})$/) : null;
+  // ?day=YYYY-MM-DD — открыть конкретный день (свайп через границу месяца).
+  const dayParam = typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;
+  const match = dayParam
+    ? dayParam.match(/^(\d{4})-(\d{2})/)
+    : typeof month === "string"
+      ? month.match(/^(\d{4})-(\d{2})$/)
+      : null;
   const monthDate = match
     ? new Date(Number(match[1]), Number(match[2]) - 1, 1)
     : new Date(now.getFullYear(), now.getMonth(), 1);
   const start = toISODate(monthDate);
   const end = toISODate(new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1));
   const isCurrent = today >= start && today < end;
+  // Берём на день больше с обеих сторон: при свайпе соседняя карточка за границей месяца уже с задачами.
+  const from = addDays(start, -1);
+  const to = addDays(end, 1);
 
   const tasks = taskStore();
   const [monthTasks, openTasks, categories, debts, currency, rate] = await Promise.all([
-    tasks.listByDate(start, end),
+    tasks.listByDate(from, to),
     tasks.listOpen(),
     tasks.listCategories(),
     financeStore().listDebts(),
@@ -36,7 +45,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
   ]);
 
   const monthDebts = debts
-    .filter((d) => d.dueDate && d.dueDate >= start && d.dueDate < end)
+    .filter((d) => d.dueDate && d.dueDate >= from && d.dueDate < to)
     .map((d) => ({ ...d, display: convert(d.amount, d.currency, currency, rate) }));
 
   const prev = new Date(monthDate.getFullYear(), monthDate.getMonth() - 1, 1);
@@ -70,7 +79,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
         key={start}
         month={start}
         today={today}
-        initialDate={isCurrent ? today : start}
+        initialDate={dayParam ?? (isCurrent ? today : start)}
         monthTasks={monthTasks}
         openTasks={openTasks}
         debts={monthDebts}
