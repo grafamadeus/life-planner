@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut } from "lucide-react";
 import type { AppUser } from "@/lib/auth";
 import { NAV } from "./nav";
 import { useNavPending } from "./nav-pending";
 import { Logo } from "@/components/logo";
+import { SignOutButton } from "@/components/sign-out-button";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -62,14 +62,7 @@ export function TopNav({ user, demo }: { user: AppUser; demo: boolean }) {
 
       <div className="flex items-center gap-2">
         {!demo && (
-          <form action="/auth/signout" method="post">
-            <button
-              title="Выйти"
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-paper text-muted transition hover:text-ink"
-            >
-              <LogOut size={17} />
-            </button>
-          </form>
+          <SignOutButton />
         )}
         {user.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
