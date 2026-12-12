@@ -50,3 +50,9 @@ export const MONTHS_SHORT = [
   "Янв", "Фев", "Мар", "Апр", "Май", "Июн",
   "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек",
 ];
+
+/** Сдвиг даты YYYY-MM-DD на n дней (по календарю, без часовых поясов). */
+export function addDays(iso: string, n: number) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return toISODate(new Date(y, m - 1, d + n));
+}
