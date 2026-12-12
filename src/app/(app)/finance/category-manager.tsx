@@ -1,5 +1,6 @@
 "use client";
 
+import { keepValues } from "@/lib/keep-form-values";
 import { Plus, Trash2, X } from "lucide-react";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { Segmented } from "@/components/segmented";
@@ -116,7 +117,7 @@ function NewSubcategory({ categoryId }: { categoryId: string }) {
   }
 
   return (
-    <form ref={formRef} action={action} className="flex items-center gap-1">
+    <form ref={formRef} onSubmit={keepValues(action)} className="flex items-center gap-1">
       <input type="hidden" name="categoryId" value={categoryId} />
       <input
         name="name"
@@ -145,7 +146,7 @@ function NewCategory({ kind }: { kind: Kind }) {
   return (
     <form
       ref={formRef}
-      action={action}
+      onSubmit={keepValues(action)}
       className="rounded-2xl border border-dashed border-ink/20 p-4"
     >
       <div className="mb-3 text-sm font-medium">Новая категория</div>

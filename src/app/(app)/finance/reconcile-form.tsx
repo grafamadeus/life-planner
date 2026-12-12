@@ -1,5 +1,6 @@
 "use client";
 
+import { keepValues } from "@/lib/keep-form-values";
 import { useActionState, useEffect, useState } from "react";
 import { useCloseModal } from "@/components/modal";
 import { formatMoney, type Currency } from "@/lib/format";
@@ -22,7 +23,7 @@ export function ReconcileForm({ balance, currency }: { balance: number; currency
   const diff = isFinite(actual) ? Math.round((actual - balance) * 100) / 100 : null;
 
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={keepValues(action)} className="space-y-4">
       <div className="rounded-2xl bg-canvas p-3.5">
         <div className="text-xs text-muted">Общий остаток на сайте</div>
         <div className="text-xl font-semibold tabular-nums">{formatMoney(balance, currency)}</div>

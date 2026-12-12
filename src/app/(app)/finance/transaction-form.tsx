@@ -1,7 +1,8 @@
 "use client";
 
+import { keepValues } from "@/lib/keep-form-values";
 import { Search } from "lucide-react";
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useCloseModal } from "@/components/modal";
 import { Segmented } from "@/components/segmented";
 import type { Category, Kind, Transaction } from "@/lib/data/types";
@@ -33,6 +34,10 @@ export function TransactionForm({
   const [currency, setCurrency] = useState<Currency>(initial?.currency ?? defaultCurrency);
   const [subId, setSubId] = useState(initial?.subcategoryId ?? "");
   const [query, setQuery] = useState("");
+  // Подсказка «выберите подкатегорию» показывается сразу, без запроса к серверу.
+  const [needSub, setNeedSub] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const submit = keepValues(action);
 
   useEffect(() => {
     if (state.ok) close();
@@ -59,7 +64,18 @@ export function TransactionForm({
     .find((s) => s.id === subId);
 
   return (
-    <form action={action} className="space-y-4">
+    <form
+      onSubmit={(e) => {
+        if (!subId) {
+          e.preventDefault();
+          setNeedSub(true);
+          pickerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        submit(e);
+      }}
+      className="space-y-4"
+    >
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="currency" value={currency} />
@@ -71,6 +87,7 @@ export function TransactionForm({
         onChange={(k) => {
           setKind(k);
           setSubId("");
+          setNeedSub(false);
         }}
         options={[
           { value: "expense", label: "Расход" },
@@ -100,9 +117,11 @@ export function TransactionForm({
         />
       </div>
 
-      <div>
+      <div ref={pickerRef}>
         <div className="mb-2 flex items-center justify-between text-sm">
-          <span className="font-medium">Подкатегория</span>
+          <span className={`font-medium ${needSub ? "text-down" : ""}`}>
+            {needSub ? "Выберите подкатегорию" : "Подкатегория"}
+          </span>
           {picked && (
             <span className="text-muted">
               категория: <b className="font-semibold text-ink">{picked.category}</b>
@@ -118,7 +137,11 @@ export function TransactionForm({
             className="field pl-9"
           />
         </label>
-        <div className="mt-3 max-h-56 space-y-3 overflow-y-auto pr-1">
+        <div
+          className={`mt-3 max-h-56 space-y-3 overflow-y-auto rounded-2xl pr-1 transition-shadow ${
+            needSub ? "p-2 ring-2 ring-down/60" : ""
+          }`}
+        >
           {groups.length === 0 && (
             <p className="py-4 text-center text-sm text-muted">
               Ничего не нашлось. Добавьте подкатегорию в «Категориях».
@@ -132,7 +155,10 @@ export function TransactionForm({
                   <button
                     type="button"
                     key={s.id}
-                    onClick={() => setSubId(s.id)}
+                    onClick={() => {
+                      setSubId(s.id);
+                      setNeedSub(false);
+                    }}
                     className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
                       s.id === subId
                         ? "bg-ink text-paper"
@@ -157,7 +183,11 @@ export function TransactionForm({
         <input name="note" defaultValue={initial?.note ?? ""} placeholder="Заметка" className="field" />
       </div>
 
-      {state.error && <p className="text-sm text-down">{state.error}</p>}
+      {needSub ? (
+        <p className="text-sm text-down">Выберите подкатегорию в списке выше, остальное уже заполнено.</p>
+      ) : (
+        state.error && <p className="text-sm text-down">{state.error}</p>
+      )}
 
       <button
         disabled={pending}

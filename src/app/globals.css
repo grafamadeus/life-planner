@@ -114,6 +114,26 @@ body {
   }
 }
 
+/*
+ * iPhone (Safari) приближает страницу, если у поля ввода шрифт меньше 16px,
+ * и после этого вся форма «уезжает». На сенсорных экранах делаем поля не
+ * меньше 16px — масштабирование пальцами при этом остаётся.
+ * .field — в слое components, чтобы крупные поля (сумма, заголовок) остались крупными;
+ * остальные мелкие поля (переименование, быстрое добавление) — без слоя, поверх утилит.
+ */
+@media (pointer: coarse) {
+  @layer components {
+    .field {
+      font-size: 16px;
+    }
+  }
+  input:not(.field):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  textarea:not(.field),
+  select:not(.field) {
+    font-size: 16px;
+  }
+}
+
 /* Подчёркнутые ссылки как в карточках референса */
 .link-u {
   text-decoration: underline;
