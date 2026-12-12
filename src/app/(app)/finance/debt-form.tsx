@@ -1,5 +1,6 @@
 "use client";
 
+import { keepValues } from "@/lib/keep-form-values";
 import { useActionState, useEffect, useState } from "react";
 import { useCloseModal } from "@/components/modal";
 import { Segmented } from "@/components/segmented";
@@ -38,7 +39,7 @@ export function DebtForm({
   }, [state, close]);
 
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={keepValues(action)} className="space-y-4">
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="direction" value={direction} />
       <input type="hidden" name="currency" value={currency} />

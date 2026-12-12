@@ -1,5 +1,6 @@
 "use client";
 
+import { keepValues } from "@/lib/keep-form-values";
 import { Plus, Trash2 } from "lucide-react";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { useCloseModal } from "@/components/modal";
@@ -34,7 +35,7 @@ export function TaskForm({
   }, [state, close]);
 
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={keepValues(action)} className="space-y-4">
       {task && <input type="hidden" name="id" value={task.id} />}
       <input type="hidden" name="quadrant" value={quadrant} />
       <input type="hidden" name="categoryId" value={addingCategory ? "" : categoryId} />

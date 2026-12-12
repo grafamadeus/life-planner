@@ -71,7 +71,7 @@ export function Modal({
               role="dialog"
               aria-modal
               aria-label={title}
-              className={`sheet-in relative max-h-[92vh] w-full overflow-y-auto rounded-t-[28px] bg-paper p-6 shadow-2xl sm:rounded-[28px] ${
+              className={`sheet-in relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[28px] bg-paper p-6 shadow-2xl sm:rounded-[28px] ${
                 wide ? "sm:max-w-2xl" : "sm:max-w-md"
               }`}
             >
