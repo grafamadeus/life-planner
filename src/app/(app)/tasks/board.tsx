@@ -85,7 +85,7 @@ export function TasksBoard({
 
   return (
     <>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card index={1}>
           <Calendar
             month={month}
@@ -120,7 +120,7 @@ export function TasksBoard({
         />
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         {QUADRANTS.map((q, i) => (
           <Quadrant
             key={q.key}
@@ -214,7 +214,7 @@ function DayCard({
                 onClick={() => onOpen(t)}
                 className={`min-w-0 flex-1 text-left text-sm transition ${t.done ? "text-paper/40 line-through" : ""}`}
               >
-                <div className="truncate">{t.title}</div>
+                <div className="break-words [overflow-wrap:anywhere]">{t.title}</div>
                 {t.categoryName && <div className="text-xs text-paper/45">{t.categoryName}</div>}
               </button>
               <span className="shrink-0 text-[11px] text-paper/50">{quadrantOf(t).short}</span>
@@ -385,7 +385,7 @@ function Quadrant({
         const id = e.dataTransfer.getData("text/task-id");
         if (id) onDrop(id);
       }}
-      className={`rounded-[28px] transition-transform duration-200 ${over ? "scale-[1.015]" : ""}`}
+      className={`min-w-0 rounded-[28px] transition-transform duration-200 ${over ? "scale-[1.015]" : ""}`}
     >
       <Card
         tone={tone}
@@ -428,7 +428,7 @@ function Quadrant({
                 >
                   <CheckBox done={t.done} onClick={() => onToggle(t)} dark={dark} />
                   <button onClick={() => onOpen(t)} className="min-w-0 flex-1 text-left">
-                    <div className={`truncate text-sm font-medium ${t.done ? "line-through" : ""}`}>{t.title}</div>
+                    <div className={`break-words text-sm font-medium [overflow-wrap:anywhere] ${t.done ? "line-through" : ""}`}>{t.title}</div>
                     <div className={`truncate text-xs ${dark ? "text-paper/50" : "text-muted"}`}>
                       {t.dueDate ? (
                         <span className={overdue ? (dark ? "text-[#ff8e89]" : "text-down") : ""}>

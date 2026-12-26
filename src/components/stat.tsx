@@ -10,6 +10,7 @@ export function Stat({
   visual,
   href,
   link,
+  action,
   plainDelta = false,
   className = "",
 }: {
@@ -21,12 +22,14 @@ export function Stat({
   visual?: React.ReactNode;
   href?: string;
   link?: React.ReactNode;
+  /** Кнопка поверх всей карточки: нажатие в любом месте выполняет действие. */
+  action?: React.ReactNode;
   plainDelta?: boolean;
   className?: string;
 }) {
   const dark = tone === "ink";
   return (
-    <Card tone={tone} index={index} className={`@container flex flex-col ${className}`}>
+    <Card tone={tone} index={index} className={`@container relative flex flex-col ${className}`}>
       <div className={`text-sm ${dark ? "text-paper/70" : "text-muted"}`}>{label}</div>
       <div className="mt-2 flex items-end justify-between gap-3">
         <div className="min-w-0">
@@ -58,6 +61,7 @@ export function Stat({
           )}
         </div>
       )}
+      {action}
     </Card>
   );
 }
