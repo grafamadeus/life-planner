@@ -18,10 +18,13 @@ import { DateField } from "@/components/date-field";
 export function TransactionForm({
   categories,
   defaultCurrency,
+  defaultKind = "expense",
   initial,
 }: {
   categories: Category[];
   defaultCurrency: Currency;
+  /** Что выбрано при открытии новой операции: расход или доход. */
+  defaultKind?: Kind;
   initial?: Transaction;
 }) {
   const today = useToday();
@@ -30,7 +33,7 @@ export function TransactionForm({
     addTransaction,
     { ok: false },
   );
-  const [kind, setKind] = useState<Kind>(initial?.kind ?? "expense");
+  const [kind, setKind] = useState<Kind>(initial?.kind ?? defaultKind);
   const [currency, setCurrency] = useState<Currency>(initial?.currency ?? defaultCurrency);
   const [subId, setSubId] = useState(initial?.subcategoryId ?? "");
   const [query, setQuery] = useState("");

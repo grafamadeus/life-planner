@@ -103,6 +103,22 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
           label="Доходы"
           value={<CountUp value={data.income} currency={currency} />}
           delta={<Delta value={pctChange(data.income, data.prevIncome)} dark />}
+          action={
+            <ModalButton
+              title="Новая операция"
+              className="group absolute inset-0 flex cursor-pointer items-start justify-end rounded-[28px] p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              label={
+                <>
+                  <span className="sr-only">Добавить доход</span>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-paper/15 transition group-hover:bg-paper group-hover:text-ink">
+                    <Plus size={16} />
+                  </span>
+                </>
+              }
+            >
+              <TransactionForm categories={data.categories} defaultCurrency="KGS" defaultKind="income" />
+            </ModalButton>
+          }
         />
         <Stat
           tone="paper"
@@ -110,6 +126,22 @@ export default async function FinancePage({ searchParams }: PageProps<"/finance"
           label="Расходы"
           value={<CountUp value={data.expense} currency={currency} />}
           delta={<Delta value={pctChange(data.expense, data.prevExpense)} goodWhenUp={false} />}
+          action={
+            <ModalButton
+              title="Новая операция"
+              className="group absolute inset-0 flex cursor-pointer items-start justify-end rounded-[28px] p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              label={
+                <>
+                  <span className="sr-only">Добавить расход</span>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-canvas transition group-hover:bg-ink group-hover:text-paper">
+                    <Plus size={16} />
+                  </span>
+                </>
+              }
+            >
+              <TransactionForm categories={data.categories} defaultCurrency="KGS" defaultKind="expense" />
+            </ModalButton>
+          }
         />
         <Stat
           tone="stone"
